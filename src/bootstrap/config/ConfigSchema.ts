@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const WidgetConfigSchema = z.object({
     data: z.object({
+        mapTheme: z.literal("cafe").optional(),
         collapsedListingLabel: z.string().trim().min(1).optional(),
         sellers: z.array(
             z.object({
