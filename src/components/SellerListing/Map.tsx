@@ -22,7 +22,7 @@ export function SellerMap({ sellers, currentCenter, config }: SellerMapProps) {
         <LoadScript googleMapsApiKey={apiKey}>
             <div className="sellerMap">
                 <div className="sellerMap__title">
-                    {sellers.length <= 1
+                    {sellers.length === 1
                         ? t('%1 seller found', sellers.length)
                         : t('%1 sellers found', sellers.length)}
                 </div>
