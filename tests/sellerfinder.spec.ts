@@ -80,19 +80,7 @@ test("the default seller contract keeps the standard map and markers", async ({p
     await expect(page.locator("body")).toHaveAttribute("data-map", "{}");
 });
 
-test("markerColor overrides the Café pin fill", async ({page}) => {
-    await openWidget(page, {...tutors, data: {...tutors.data, markerColor: "#233F78"}});
-    await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%23233F78%22/);
-});
-
-test("markerColor can customize pins without changing the base map", async ({page}) => {
-    const contract = {...sellers, data: {...sellers.data, markerColor: "#176b5b"}};
-    await openWidget(page, contract);
-    await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%23176b5b%22/);
-    await expect(page.locator("body")).toHaveAttribute("data-map", "{}");
-});
-
-test("the selected map theme supplies the fallback pin color", async ({page}) => {
+test("the selected map theme supplies the pin color", async ({page}) => {
     const data = {...sellers.data, mapTheme: "cafe"};
     await openWidget(page, {...sellers, data});
     await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%238B304A%22/);

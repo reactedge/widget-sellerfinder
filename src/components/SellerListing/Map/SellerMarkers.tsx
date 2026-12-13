@@ -1,8 +1,8 @@
 import {Marker} from "@react-google-maps/api";
-import {useMemo, useState} from "react";
+import {useState} from "react";
 import type {ResolvedSellerFinderConfig, Seller, SellerWithDistance} from "../../../domain/seller.types.ts";
 import {getUnitLabel} from "../../../domain/sellerSearch.service.ts";
-import {createMarkerOptions, getMapTheme} from "./mapThemes.ts";
+import {getMapTheme} from "./mapThemes.ts";
 import {SellerInfo} from "./SellerInfo.tsx";
 
 interface Props {
@@ -12,11 +12,7 @@ interface Props {
 
 export function SellerMarkers({sellers, config}: Props) {
     const [selected, setSelected] = useState<SellerWithDistance | null>(null);
-    const markerColor = config.data.markerColor ?? getMapTheme(config.data.mapTheme)?.markerColor;
-    const options = useMemo(
-        () => markerColor ? createMarkerOptions(markerColor) : undefined,
-        [markerColor]
-    );
+    const options = getMapTheme(config.data.mapTheme)?.markerOptions;
 
     return (
         <>
