@@ -1,14 +1,16 @@
 import type {SellerWithDistance} from "../../domain/seller.types.ts";
+import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 
 interface SellerResultsTableProps {
     readonly sellers: readonly SellerWithDistance[];
 }
 
 export function SellerResultsTable({ sellers }: SellerResultsTableProps) {
+    const {t} = useTranslationState();
     if (sellers.length === 0) {
         return (
             <p className="sellerTable__empty">
-                No sellers found within the selected distance.
+                {t("No sellers found within the selected distance.")}
             </p>
         );
     }
@@ -16,7 +18,7 @@ export function SellerResultsTable({ sellers }: SellerResultsTableProps) {
     return (
         <div className="sellerTable">
             <h3 className="sellerTable__title">
-                Sellers Found ({sellers.length})
+                {t("Sellers Found")} ({sellers.length})
             </h3>
 
             <table className="sellerTable__table">

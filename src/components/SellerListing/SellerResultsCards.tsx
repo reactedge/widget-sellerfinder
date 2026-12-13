@@ -1,5 +1,6 @@
 import type {ResolvedSellerFinderConfig, SellerWithDistance} from "../../domain/seller.types.ts";
 import {getUnitLabel} from "../../domain/sellerSearch.service.ts";
+import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 
 interface SellerResultsCardsProps {
     readonly sellers: readonly SellerWithDistance[];
@@ -7,10 +8,11 @@ interface SellerResultsCardsProps {
 }
 
 export function SellerResultsCards({ sellers, config }: SellerResultsCardsProps) {
+    const {t} = useTranslationState();
     if (sellers.length === 0) {
         return (
             <p className="sellerResults__empty">
-                No sellers found within the selected distance.
+                {t("No sellers found within the selected distance.")}
             </p>
         );
     }
