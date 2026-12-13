@@ -1,0 +1,117 @@
+{
+  "data": {
+    "sellers": [
+      {
+        "id": "tutor-001",
+        "name": "Camille Laurent",
+        "category": "Conversational French",
+        "lat": 51.5074,
+        "lng": -0.1278,
+        "description": "In London, Camille helps adults practise everyday French through café orders, introductions and small talk.",
+        "website": "https://example.com/tutors/tutor-001",
+        "rating": 4.9
+      },
+      {
+        "id": "tutor-002",
+        "name": "Hugo Morel",
+        "category": "GCSE French",
+        "lat": 53.4808,
+        "lng": -2.2426,
+        "description": "Hugo runs mock speaking exams in Manchester and helps pupils build answers from picture prompts.",
+        "website": "https://example.com/tutors/tutor-002",
+        "rating": 4.8
+      },
+      {
+        "id": "tutor-003",
+        "name": "Inès Bernard",
+        "category": "French for beginners",
+        "lat": 52.4862,
+        "lng": -1.8904,
+        "description": "In Birmingham, Inès guides beginners through their first conversations using photos and familiar objects.",
+        "website": "https://example.com/tutors/tutor-003",
+        "rating": 4.7
+      },
+      {
+        "id": "tutor-004",
+        "name": "Luc Perrin",
+        "category": "Business French",
+        "lat": 51.4545,
+        "lng": -2.5879,
+        "description": "Luc coaches Bristol professionals on leading meetings and writing clear emails in French.",
+        "website": "https://example.com/tutors/tutor-004",
+        "rating": 4.8
+      },
+      {
+        "id": "tutor-005",
+        "name": "Élodie Martin",
+        "category": "French pronunciation",
+        "lat": 53.8008,
+        "lng": -1.5491,
+        "description": "Élodie uses short recordings in Leeds to help learners hear and pronounce tricky French vowels.",
+        "website": "https://example.com/tutors/tutor-005",
+        "rating": 4.9
+      },
+      {
+        "id": "tutor-006",
+        "name": "Nadia Benali",
+        "category": "A-level French",
+        "lat": 52.2053,
+        "lng": 0.1218,
+        "description": "Nadia helps Cambridge students plan essays and defend their views on French films and novels.",
+        "website": "https://example.com/tutors/tutor-006",
+        "rating": 4.8
+      },
+      {
+        "id": "tutor-007",
+        "name": "Mathieu Girard",
+        "category": "French for travel",
+        "lat": 50.8225,
+        "lng": -0.1372,
+        "description": "In Brighton, Mathieu rehearses travel situations with learners, from buying train tickets to asking for directions.",
+        "website": "https://example.com/tutors/tutor-007",
+        "rating": 4.7
+      },
+      {
+        "id": "tutor-008",
+        "name": "Sophie Dubois",
+        "category": "French for children",
+        "lat": 51.4816,
+        "lng": -3.1791,
+        "description": "Sophie teaches primary pupils in Cardiff through songs, puppet shows and storytelling.",
+        "website": "https://example.com/tutors/tutor-008",
+        "rating": 4.9
+      },
+      {
+        "id": "tutor-009",
+        "name": "Antoine Roux",
+        "category": "DELF preparation",
+        "lat": 55.9533,
+        "lng": -3.1883,
+        "description": "Antoine helps learners in Edinburgh prepare for the DELF B1 and B2 exams with timed practice and feedback.",
+        "website": "https://example.com/tutors/tutor-009",
+        "rating": 4.8
+      },
+      {
+        "id": "tutor-010",
+        "name": "Léa Fontaine",
+        "category": "Conversational French",
+        "lat": 55.8642,
+        "lng": -4.2518,
+        "description": "Léa leads small groups in Glasgow where learners discuss French podcasts and pick up everyday expressions.",
+        "website": "https://example.com/tutors/tutor-010",
+        "rating": 4.9
+      }
+    ],
+    "defaultCenter": {
+      "lat": 53.4,
+      "lng": -2.1
+    },
+    "zoom": 5,
+    "country": "gb"
+  },
+  "integration": {
+    "requires": [
+      "googleMaps"
+    ]
+  }
+}
