@@ -1,7 +1,9 @@
 import { z } from "zod";
+import {mapThemeTypes} from "../../domain/seller.types.ts";
 
 export const WidgetConfigSchema = z.object({
     data: z.object({
+        mapTheme: z.enum(mapThemeTypes).optional(),
         collapsedListingLabel: z.string().trim().min(1).optional(),
         sellers: z.array(
             z.object({

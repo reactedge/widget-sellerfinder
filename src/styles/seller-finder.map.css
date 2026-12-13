@@ -22,3 +22,19 @@
 
     pointer-events: none;
 }
+
+.sellerMap[data-theme="muted"] {
+    border: 1px solid #DCE1E8;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.sellerMap[data-theme="muted"] .sellerMap__title {
+    top: 12px;
+    font-family: var(--widget-font-family);
+    background: #F7F4EE;
+    color: #233F78;
+    border-radius: 20px;
+    padding: 8px 14px;
+    box-shadow: 0 2px 6px rgb(35 63 120 / 15%);
+}

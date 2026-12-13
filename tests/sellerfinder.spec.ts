@@ -10,8 +10,14 @@ async function openWidget(page: Page, contract: typeof tutors | typeof sellers) 
     await page.route("https://maps.googleapis.com/**", route => route.fulfill({
         contentType: "application/javascript",
         body: `window.google = { maps: {
-            Map: class { setCenter() {} setZoom() {} },
-            Marker: class { setMap() {} setPosition() {} },
+            Map: class {
+                constructor(element, options) { document.body.dataset.map = JSON.stringify(options ?? {}); }
+                setCenter() {} setZoom() {} setOptions() {}
+            },
+            Marker: class {
+                constructor(options) { document.body.dataset.icon = options.icon ?? "default"; }
+                setMap() {} setPosition() {} setOptions() {}
+            },
             event: { addListener() {}, removeListener() {} }
         }};
         window.initMap();`,
@@ -55,3 +61,27 @@ for (const count of [0, 1]) {
         }
     });
 }
+
+test("the Café contract styles the base map and markers", async ({page}) => {
+    await openWidget(page, tutors);
+    const body = page.locator("body");
+    await expect(body).toHaveAttribute("data-icon", /^data:image\/svg/);
+    const options = JSON.parse((await body.getAttribute("data-map")) ?? "{}");
+    expect(options.styles).toContainEqual({
+        featureType: "water", elementType: "geometry", stylers: [{ color: "#C9DDE5" }],
+    });
+    expect(options.mapTypeControl).toBe(false);
+    await expect(page.locator(".sellerMap__title")).toHaveCSS("color", "rgb(35, 63, 120)");
+});
+
+test("the default seller contract keeps the standard map and markers", async ({page}) => {
+    await openWidget(page, sellers);
+    await expect(page.locator("body")).toHaveAttribute("data-icon", "default");
+    await expect(page.locator("body")).toHaveAttribute("data-map", "{}");
+});
+
+test("the selected map theme supplies the pin color", async ({page}) => {
+    const data = {...sellers.data, mapTheme: "cafe"};
+    await openWidget(page, {...sellers, data});
+    await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%238B304A%22/);
+});
