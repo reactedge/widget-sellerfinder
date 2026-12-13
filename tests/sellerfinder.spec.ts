@@ -6,6 +6,9 @@ for (const contract of [tutors, sellers]) {
     const isTutorList = contract === tutors;
     test(isTutorList ? "tutor cards start collapsed and toggle" : "seller cards stay visible", async ({ page }) => {
         await page.route(/\/(default|frenchtutor)\.json/, route => route.fulfill({ json: contract }));
+        await page.route("**/reactedge-runtime.json", route => route.fulfill({
+            json: { integrations: { googleMaps: { apiKey: "test-only" } } },
+        }));
         await page.route("https://maps.googleapis.com/**", route => route.abort());
         await page.goto("/?reactedge_debug=eager");
         const widget = page.locator("sellerfinder-widget");
