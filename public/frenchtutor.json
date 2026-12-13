@@ -100,6 +100,46 @@
         "description": "Léa leads small groups in Glasgow where learners discuss French podcasts and pick up everyday expressions.",
         "website": "https://example.com/tutors/tutor-010",
         "rating": 4.9
+      },
+      {
+        "id": "translator-001",
+        "name": "Alice Garnier",
+        "category": "Translator",
+        "lat": 51.752,
+        "lng": -1.2577,
+        "description": "Based in Oxford, Alice translates French research papers and conference abstracts into English.",
+        "website": "https://example.com/translators/alice-garnier",
+        "rating": 4.8
+      },
+      {
+        "id": "translator-002",
+        "name": "Karim Aubert",
+        "category": "Translator",
+        "lat": 53.4084,
+        "lng": -2.9916,
+        "description": "Karim helps Liverpool businesses reach French customers by translating English websites and product guides into French.",
+        "website": "https://example.com/translators/karim-aubert",
+        "rating": 4.9
+      },
+      {
+        "id": "business-001",
+        "name": "York French Workshop",
+        "category": "French tutoring business",
+        "lat": 53.96,
+        "lng": -1.0873,
+        "description": "Our York team runs weekly GCSE and A-level French classes. Book a trial lesson in one of our small evening groups.",
+        "website": "https://example.com/businesses/york-french-workshop",
+        "rating": 4.8
+      },
+      {
+        "id": "business-002",
+        "name": "Le Coin Français Bath",
+        "category": "French tutoring business",
+        "lat": 51.3811,
+        "lng": -2.359,
+        "description": "Our language school in Bath offers private French lessons and lunchtime conversation clubs for adults. New members are welcome.",
+        "website": "https://example.com/businesses/le-coin-francais-bath",
+        "rating": 4.7
       }
     ],
     "defaultCenter": {
