@@ -1,8 +1,9 @@
 import { z } from "zod";
+import {mapThemeTypes} from "../../domain/seller.types.ts";
 
 export const WidgetConfigSchema = z.object({
     data: z.object({
-        mapTheme: z.literal("cafe").optional(),
+        mapTheme: z.enum(mapThemeTypes).optional(),
         markerColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Expected a hex color such as #8B304A").optional(),
         collapsedListingLabel: z.string().trim().min(1).optional(),
         sellers: z.array(

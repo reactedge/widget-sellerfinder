@@ -23,13 +23,13 @@
     pointer-events: none;
 }
 
-.sellerMap[data-theme="cafe"] {
+.sellerMap[data-theme="muted"] {
     border: 1px solid #DCE1E8;
     border-radius: 12px;
     overflow: hidden;
 }
 
-.sellerMap[data-theme="cafe"] .sellerMap__title {
+.sellerMap[data-theme="muted"] .sellerMap__title {
     top: 12px;
     font-family: var(--widget-font-family);
     background: #F7F4EE;

@@ -25,8 +25,11 @@ export interface SellerFinderWidgetConfig {
     readonly translations?: TranslationsConfig
 }
 
+export const mapThemeTypes = ["cafe"] as const;
+export type MapThemeType = typeof mapThemeTypes[number];
+
 export interface SellerFinderDataConfig {
-    readonly mapTheme?: "cafe" | undefined;
+    readonly mapTheme?: MapThemeType | undefined;
     readonly markerColor?: string | undefined;
     readonly collapsedListingLabel?: string | undefined;
     readonly sellers: readonly Seller[];
