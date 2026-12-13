@@ -34,13 +34,23 @@ export function WidgetSellerFinder({config}: Props) {
         setCurrentCenter(result.center);
     }
 
-    if (error) return <>{error}</>
+    const {collapsedListingLabel} = config.data;
+    const cards = <SellerResultsCards sellers={listedSellers as SellerWithDistance[]} config={config} />;
 
     return (
         <>
-            <SellerSearchForm onSearch={handleSearch} config={config} />
-            <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
-            <SellerResultsCards sellers={listedSellers as SellerWithDistance[]} config={config} />
+            {error ? error : (
+                <>
+                    <SellerSearchForm onSearch={handleSearch} config={config} />
+                    <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
+                    {collapsedListingLabel ? (
+                        <details className="sellerListing">
+                            <summary>{collapsedListingLabel} ({listedSellers.length})</summary>
+                            {cards}
+                        </details>
+                    ) : cards}
+                </>
+            )}
         </>
     );
-};
+}

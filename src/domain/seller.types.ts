@@ -26,6 +26,7 @@ export interface SellerFinderWidgetConfig {
 }
 
 export interface SellerFinderDataConfig {
+    readonly collapsedListingLabel?: string | undefined;
     readonly sellers: readonly Seller[];
     readonly defaultCenter: LatLng;
     readonly zoom: number;

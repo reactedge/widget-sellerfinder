@@ -1,0 +1,11 @@
+.sellerListing {
+    margin-top: var(--widget-space-md);
+}
+
+.sellerListing > summary {
+    cursor: pointer;
+    padding: var(--widget-space-md);
+    border: 1px solid var(--widget-color-border);
+    border-radius: var(--widget-radius-md);
+    font-weight: 600;
+}
