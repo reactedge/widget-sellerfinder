@@ -22,11 +22,11 @@ export const cafeMapOptions: google.maps.MapOptions = {
     ],
 };
 
-const pin = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="28" viewBox="0 0 28 36">
-    <path d="M14 34C11 30 1 21 1 14a13 13 0 1 1 26 0c0 7-10 16-13 20Z" fill="${burgundy}" stroke="white" stroke-width="2"/>
+export function createMarkerOptions(color = burgundy): google.maps.MarkerOptions {
+    const pin = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="28" viewBox="0 0 28 36">
+    <path d="M14 34C11 30 1 21 1 14a13 13 0 1 1 26 0c0 7-10 16-13 20Z" fill="${color}" stroke="white" stroke-width="2"/>
     <circle cx="14" cy="14" r="5" fill="${cream}"/>
 </svg>`;
 
-export const cafeMarkerOptions: google.maps.MarkerOptions = {
-    icon: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(pin)}`,
-};
+    return {icon: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(pin)}`};
+}

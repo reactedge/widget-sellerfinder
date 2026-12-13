@@ -62,7 +62,7 @@ for (const count of [0, 1]) {
     });
 }
 
-test("only the Café contract styles the base map and markers", async ({page}) => {
+test("the Café contract styles the base map and markers", async ({page}) => {
     await openWidget(page, tutors);
     const body = page.locator("body");
     await expect(body).toHaveAttribute("data-icon", /^data:image\/svg/);
@@ -77,5 +77,17 @@ test("only the Café contract styles the base map and markers", async ({page}) =
 test("the default seller contract keeps the standard map and markers", async ({page}) => {
     await openWidget(page, sellers);
     await expect(page.locator("body")).toHaveAttribute("data-icon", "default");
+    await expect(page.locator("body")).toHaveAttribute("data-map", "{}");
+});
+
+test("markerColor overrides the Café pin fill", async ({page}) => {
+    await openWidget(page, {...tutors, data: {...tutors.data, markerColor: "#233F78"}});
+    await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%23233F78%22/);
+});
+
+test("markerColor can customize pins without changing the base map", async ({page}) => {
+    const contract = {...sellers, data: {...sellers.data, markerColor: "#176b5b"}};
+    await openWidget(page, contract);
+    await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%23176b5b%22/);
     await expect(page.locator("body")).toHaveAttribute("data-map", "{}");
 });

@@ -27,6 +27,7 @@ export interface SellerFinderWidgetConfig {
 
 export interface SellerFinderDataConfig {
     readonly mapTheme?: "cafe" | undefined;
+    readonly markerColor?: string | undefined;
     readonly collapsedListingLabel?: string | undefined;
     readonly sellers: readonly Seller[];
     readonly defaultCenter: LatLng;
