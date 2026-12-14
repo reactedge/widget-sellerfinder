@@ -36,13 +36,17 @@ for (const contract of [tutors, sellers]) {
         await expect(cards).toHaveCount(contract.data.sellers.length);
         await expect(widget.getByRole("button", { name: "Search" })).toBeVisible();
 
+        const map = widget.locator(".sellerMap__canvas");
+        await expect(map).toHaveCSS("height", "400px");
         if (isTutorList) {
             const toggle = widget.locator("summary");
             await expect(toggle).toHaveText(`Tutor list (${tutors.data.sellers.length})`);
             await expect(cards.first()).toBeHidden();
             await toggle.click();
+            await expect.poll(() => map.evaluate(el => el.clientHeight)).toBe(267);
             await expect(cards.first()).toBeVisible();
             await toggle.press("Enter");
+            await expect(map).toHaveCSS("height", "400px");
             await expect(cards.first()).toBeHidden();
         } else {
             await expect(cards.first()).toBeVisible();
