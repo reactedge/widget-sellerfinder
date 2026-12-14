@@ -4,6 +4,7 @@
     "sellers": [
       {
         "id": "demo-trader-01",
+        "website": "https://example.com/#demo-trader-01",
         "name": "Demo Plumbing",
         "category": "Plumbers",
         "lat": 50.72,
@@ -18,6 +19,7 @@
       },
       {
         "id": "demo-trader-02",
+        "website": "https://example.com/#demo-trader-02",
         "name": "Demo Electrical",
         "category": "Electricians",
         "lat": 50.77,
@@ -32,6 +34,7 @@
       },
       {
         "id": "demo-trader-03",
+        "website": "https://example.com/#demo-trader-03",
         "name": "Demo Solar",
         "category": "Electricians",
         "lat": 50.75,
@@ -44,6 +47,7 @@
       },
       {
         "id": "demo-trader-04",
+        "website": "https://example.com/#demo-trader-04",
         "name": "Demo Carpentry",
         "category": "Carpenters",
         "lat": 50.76,
@@ -57,6 +61,7 @@
       },
       {
         "id": "demo-trader-05",
+        "website": "https://example.com/#demo-trader-05",
         "name": "Demo Roofing",
         "category": "Roofers",
         "lat": 50.73,
@@ -71,6 +76,7 @@
       },
       {
         "id": "demo-trader-06",
+        "website": "https://example.com/#demo-trader-06",
         "name": "Demo Decorating",
         "category": "Decorators",
         "lat": 50.78,
@@ -84,6 +90,7 @@
       },
       {
         "id": "demo-trader-07",
+        "website": "https://example.com/#demo-trader-07",
         "name": "Demo Landscaping",
         "category": "Landscapers",
         "lat": 50.74,

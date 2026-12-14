@@ -150,10 +150,14 @@ test("the selected map theme supplies the pin color", async ({page}) => {
 });
 
 test("traders can be filtered by speciality alone or within a postcode radius", async ({page}) => {
-    expect(traders.data.sellers.every(seller => seller.name.startsWith("Demo ") && !("website" in seller))).toBe(true);
+    expect(traders.data.sellers.every(seller => seller.name.startsWith("Demo "))).toBe(true);
     const widget = await openWidget(page, traders);
     await expect(widget.locator("[data-seller-card]")).toHaveCount(traders.data.sellers.length);
-    await expect(widget.locator("[data-seller-card] a")).toHaveCount(0);
+    const links = widget.locator("[data-seller-card] a");
+    await expect(links).toHaveCount(traders.data.sellers.length);
+    for (const [index, seller] of traders.data.sellers.entries()) {
+        await expect(links.nth(index)).toHaveAttribute("href", `https://example.com/#${seller.id}`);
+    }
     const speciality = widget.getByRole("combobox", {name: "Business speciality"});
     const submit = widget.getByRole("button", {name: "Search"});
     const cards = widget.locator("[data-seller-card]");
