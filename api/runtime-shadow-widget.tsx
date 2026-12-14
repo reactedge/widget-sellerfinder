@@ -3,10 +3,9 @@ import { WIDGET_ID } from "../src/bootstrap/config/Config.ts";
 import type { WidgetApi } from "@reactedge/public-api/widget";
 import type {ReactEdgeRuntimeConfig} from "@reactedge/public-api/runtime.ts";
 
-import {ShadowHostProvider} from "@reactedge/framework/host.ts";
+import {mountHost} from "../src/bootstrap/mountHost.ts";
 import {createRoot} from "react-dom/client";
 import {WidgetRoot} from "../src/bootstrap/widget-root.tsx"
-import {styles} from "../src/styles/entry.ts";
 
 const mount = (
     el: HTMLElement,
@@ -14,9 +13,7 @@ const mount = (
     bootstrap: unknown,
     runtime: ReactEdgeRuntimeConfig
 ) => {
-    const hostProvider = new ShadowHostProvider(styles)
-
-    createRoot(hostProvider.getMountedHost(el)).render(
+    createRoot(mountHost(el)).render(
         <WidgetRoot
             hostElement={el}
             contract={contract}
