@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import tutors from "../public/frenchtutor.json" with { type: "json" };
 import sellers from "../public/default.json" with { type: "json" };
+import traders from "../public/tradesman.json" with { type: "json" };
 
-async function openWidget(page: Page, contract: typeof tutors | typeof sellers) {
-    await page.route(/\/(default|frenchtutor)\.json/, route => route.fulfill({ json: contract }));
+async function openWidget(page: Page, contract: typeof tutors | typeof sellers | typeof traders) {
+    await page.route(/\/(default|frenchtutor|tradesman)\.json/, route => route.fulfill({ json: contract }));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: { integrations: { googleMaps: { apiKey: "test-only" } } },
     }));
@@ -146,4 +147,37 @@ test("the selected map theme supplies the pin color", async ({page}) => {
     const data = {...sellers.data, mapTheme: "cafe"};
     await openWidget(page, {...sellers, data});
     await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%238B304A%22/);
+});
+
+test("traders can be filtered by speciality alone or within a postcode radius", async ({page}) => {
+    const widget = await openWidget(page, traders);
+    const speciality = widget.getByRole("combobox", {name: "Business speciality"});
+    const submit = widget.getByRole("button", {name: "Search"});
+    const cards = widget.locator("[data-seller-card]");
+    await speciality.selectOption("Boilers");
+    await submit.click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText("Finch Plumbing");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 trader found");
+
+    await page.evaluate(() => {
+        Object.assign(window.google.maps, {
+            Geocoder: class {
+                geocode(_: unknown, done: (results: unknown, status: string) => void) {
+                    const location = {lat: () => 50.74, lng: () => -1.98};
+                    done([{geometry: {location}}], "OK");
+                }
+            },
+        });
+    });
+    await widget.getByRole("textbox").fill("BH15 4EY");
+    await speciality.selectOption("Electricians");
+    await submit.click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText("NCD Electrical");
+    await expect(cards.locator(".sellerCard__distance")).toHaveCount(1);
+
+    await speciality.selectOption("");
+    await submit.click();
+    await expect(cards).toHaveCount(traders.data.sellers.length);
 });

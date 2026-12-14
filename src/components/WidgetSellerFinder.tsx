@@ -19,8 +19,8 @@ export function WidgetSellerFinder({config}: Props) {
         [mapSearch, config.data]
     );
 
-    const handleSearch = async (postcode: string, radius: number) => {
-        const result = await sellerSearchService.search(postcode, radius, config.data.country);
+    const handleSearch = async (postcode: string, radius: number, speciality: string) => {
+        const result = await sellerSearchService.search(postcode, radius, config.data.country, speciality);
 
         if (!result) return false;
 

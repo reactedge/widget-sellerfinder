@@ -10,11 +10,12 @@ export const WidgetConfigSchema = z.object({
                 id: z.string(),
                 name: z.string().min(1),
                 category: z.string(),
+                categories: z.array(z.string().trim().min(1)).optional(),
                 lat: z.number(),
                 lng: z.number(),
                 description: z.string(),
                 website: z.url(),
-                rating: z.number().min(0).max(5)
+                rating: z.number().min(0).max(5).optional()
             }).strict()
         ),
 

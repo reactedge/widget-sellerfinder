@@ -1,0 +1,114 @@
+{
+  "data": {
+    "collapsedListingLabel": "Traders on the map",
+    "sellers": [
+      {
+        "id": "finch-plumbing",
+        "name": "Finch Plumbing",
+        "category": "Plumbers",
+        "lat": 50.7404,
+        "lng": -1.9803,
+        "description": "Bathrooms, kitchens, boilers and central heating",
+        "website": "https://www.finch.limited/",
+        "categories": [
+          "Bathrooms",
+          "Kitchens",
+          "Boilers",
+          "Central heating"
+        ]
+      },
+      {
+        "id": "ncd-electrical",
+        "name": "NCD Electrical",
+        "category": "Electricians",
+        "lat": 50.797,
+        "lng": -1.967,
+        "description": "Rewiring, sockets, lighting and electrical fault finding",
+        "website": "https://www.ncdelectrical.com/",
+        "categories": [
+          "Rewiring",
+          "Sockets",
+          "Lighting",
+          "Electrical fault finding"
+        ]
+      },
+      {
+        "id": "poole-outbuildings",
+        "name": "Poole Outbuildings & Carpentry Services",
+        "category": "Carpenters",
+        "lat": 50.7394,
+        "lng": -1.9772,
+        "description": "Custom outbuildings, carpentry and woodwork",
+        "website": "https://www.pooleoutbuildings.co.uk/",
+        "categories": [
+          "Outbuildings",
+          "Carpentry",
+          "Woodwork"
+        ]
+      },
+      {
+        "id": "s-miller-roofing",
+        "name": "S Miller Roofing",
+        "category": "Roofers",
+        "lat": 50.7593,
+        "lng": -1.9144,
+        "description": "Pitched roofs, slating, tiling and leadwork",
+        "website": "https://www.rooferspoole.co.uk/",
+        "categories": [
+          "Pitched roofs",
+          "Slating",
+          "Tiling",
+          "Leadwork"
+        ]
+      },
+      {
+        "id": "pm-decorating",
+        "name": "PM Decorating",
+        "category": "Decorators",
+        "lat": 50.7564,
+        "lng": -1.9974,
+        "description": "Painting, spray finishes and dustless sanding",
+        "website": "https://pmdecorating.com/",
+        "categories": [
+          "Painting",
+          "Spray finishes",
+          "Dustless sanding"
+        ]
+      },
+      {
+        "id": "sw-gardening",
+        "name": "SW Gardening",
+        "category": "Landscapers",
+        "lat": 50.755,
+        "lng": -1.9682,
+        "description": "Garden design, patios, paving, fencing and decking",
+        "website": "https://swgardening.co.uk/",
+        "categories": [
+          "Garden design",
+          "Patios",
+          "Paving",
+          "Fencing",
+          "Decking"
+        ]
+      }
+    ],
+    "defaultCenter": {
+      "lat": 50.757,
+      "lng": -1.957
+    },
+    "zoom": 11,
+    "country": "gb"
+  },
+  "translations": {
+    "Loading map…": "Loading trader map…",
+    "%1 seller found": "%1 trader found",
+    "%1 sellers found": "%1 traders found",
+    "No sellers found within the selected distance.": "No traders found within the selected distance.",
+    "Sellers Found": "Traders Found"
+  },
+  "integration": {
+    "requires": [
+      "googleMaps"
+    ]
+  }
+}
