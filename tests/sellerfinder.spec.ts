@@ -247,3 +247,40 @@ test("hiding the listing keeps the trader map and search without cards or a togg
     await expect(widget.getByRole("button", {name: "Search"})).toBeVisible();
     await expect(widget.locator("summary, .sellerListing, [data-seller-card]")).toHaveCount(0);
 });
+
+test("searches publish and replay results even when the built-in listing is hidden", async ({page}) => {
+    const data = {...traders.data, showListing: false};
+    const widget = await openWidget(page, {...traders, data});
+    const speciality = widget.getByRole("combobox", {name: "Business speciality"});
+    await expect(speciality).toBeVisible();
+    await page.evaluate(() => {
+        const counts: number[] = [];
+        window.addEventListener("reactedge:seller-results", event => {
+            counts.push((event as CustomEvent).detail.sellers.length);
+            document.body.dataset.counts = counts.join(",");
+        });
+    });
+    const request = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("reactedge:request-seller-results")));
+    const submit = widget.getByRole("button", {name: "Search", exact: true});
+    await request();
+    await speciality.selectOption("Plumbers");
+    await submit.click();
+    await speciality.selectOption("Electricians");
+    await submit.click();
+    await request();
+    await page.waitForFunction(() => window.google?.maps?.Map !== undefined);
+    await page.evaluate(() => {
+        Object.assign(window.google.maps, {
+            Geocoder: class {
+                geocode(_: unknown, done: (results: unknown, status: string) => void) {
+                    const location = {lat: () => 55, lng: () => 0};
+                    done([{geometry: {location}}], "OK");
+                }
+            },
+        });
+    });
+    await widget.getByRole("textbox").fill("NE1 1AA");
+    await submit.click();
+    await request();
+    await expect(page.locator("body")).toHaveAttribute("data-counts", [1, 2, 2, 0, 0].join(","));
+});
