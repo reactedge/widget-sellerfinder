@@ -10,7 +10,7 @@
         "lat": 51.5074,
         "lng": -0.1278,
         "description": "In London, Camille helps adults practise everyday French through café orders, introductions and small talk.",
-        "website": "https://example.com/tutors/tutor-001",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.9
       },
       {
@@ -20,7 +20,7 @@
         "lat": 53.4808,
         "lng": -2.2426,
         "description": "Hugo runs mock speaking exams in Manchester and helps pupils build answers from picture prompts.",
-        "website": "https://example.com/tutors/tutor-002",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.8
       },
       {
@@ -30,7 +30,7 @@
         "lat": 52.4862,
         "lng": -1.8904,
         "description": "In Birmingham, Inès guides beginners through their first conversations using photos and familiar objects.",
-        "website": "https://example.com/tutors/tutor-003",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.7
       },
       {
@@ -40,7 +40,7 @@
         "lat": 51.4545,
         "lng": -2.5879,
         "description": "Luc coaches Bristol professionals on leading meetings and writing clear emails in French.",
-        "website": "https://example.com/tutors/tutor-004",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.8
       },
       {
@@ -50,7 +50,7 @@
         "lat": 53.8008,
         "lng": -1.5491,
         "description": "Élodie uses short recordings in Leeds to help learners hear and pronounce tricky French vowels.",
-        "website": "https://example.com/tutors/tutor-005",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.9
       },
       {
@@ -60,7 +60,7 @@
         "lat": 52.2053,
         "lng": 0.1218,
         "description": "Nadia helps Cambridge students plan essays and defend their views on French films and novels.",
-        "website": "https://example.com/tutors/tutor-006",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.8
       },
       {
@@ -70,7 +70,7 @@
         "lat": 50.8225,
         "lng": -0.1372,
         "description": "In Brighton, Mathieu rehearses travel situations with learners, from buying train tickets to asking for directions.",
-        "website": "https://example.com/tutors/tutor-007",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.7
       },
       {
@@ -80,7 +80,7 @@
         "lat": 51.4816,
         "lng": -3.1791,
         "description": "Sophie teaches primary pupils in Cardiff through songs, puppet shows and storytelling.",
-        "website": "https://example.com/tutors/tutor-008",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.9
       },
       {
@@ -90,7 +90,7 @@
         "lat": 55.9533,
         "lng": -3.1883,
         "description": "Antoine helps learners in Edinburgh prepare for the DELF B1 and B2 exams with timed practice and feedback.",
-        "website": "https://example.com/tutors/tutor-009",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.8
       },
       {
@@ -100,7 +100,7 @@
         "lat": 55.8642,
         "lng": -4.2518,
         "description": "Léa leads small groups in Glasgow where learners discuss French podcasts and pick up everyday expressions.",
-        "website": "https://example.com/tutors/tutor-010",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.9
       },
       {
@@ -110,7 +110,7 @@
         "lat": 51.752,
         "lng": -1.2577,
         "description": "Based in Oxford, Alice translates French research papers and conference abstracts into English.",
-        "website": "https://example.com/translators/alice-garnier",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.8
       },
       {
@@ -120,7 +120,7 @@
         "lat": 53.4084,
         "lng": -2.9916,
         "description": "Karim helps Liverpool businesses reach French customers by translating English websites and product guides into French.",
-        "website": "https://example.com/translators/karim-aubert",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.9
       },
       {
@@ -130,7 +130,7 @@
         "lat": 53.96,
         "lng": -1.0873,
         "description": "Our York team runs weekly GCSE and A-level French classes. Book a trial lesson in one of our small evening groups.",
-        "website": "https://example.com/businesses/york-french-workshop",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.8
       },
       {
@@ -140,7 +140,7 @@
         "lat": 51.3811,
         "lng": -2.359,
         "description": "Our language school in Bath offers private French lessons and lunchtime conversation clubs for adults. New members are welcome.",
-        "website": "https://example.com/businesses/le-coin-francais-bath",
+        "website": "https://cafefrenchclub.co.uk/tutor-landing",
         "rating": 4.7
       }
     ],
