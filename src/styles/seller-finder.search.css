@@ -1,5 +1,6 @@
 .sellerSearchForm {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--widget-space-sm);
     margin-bottom: var(--widget-space-lg);
@@ -7,6 +8,10 @@
 
 .sellerSearchForm:has(~ .sellerListing[open]) {
     display: none;
+}
+
+.sellerSearchForm [role="alert"] {
+    flex-basis: 100%;
 }
 
 .sellerSearchForm__input {

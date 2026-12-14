@@ -3,9 +3,9 @@ import {SellerSearchForm} from "./SellerListing/SellerSearch.tsx";
 import React, {useMemo, useState} from "react";
 import {MapSearch} from "../Model/MapSearch.ts";
 import {SellerResultsCards} from "./SellerListing/SellerResultsCards.tsx";
-import {SellerSearchService} from "../domain/sellerSearch.service.ts";
+import {SpecialityButtons} from "./SellerListing/SpecialityButtons.tsx";
+import {categoriesOf, SellerSearchService} from "../domain/sellerSearch.service.ts";
 import type {ResolvedSellerFinderConfig, SellerWithDistance} from "../domain/seller.types.ts";
-import {useTranslationState} from "../state/Translation/useTranslationState.ts";
 
 type Props = {
     config: ResolvedSellerFinderConfig
@@ -13,25 +13,26 @@ type Props = {
 
 export function WidgetSellerFinder({config}: Props) {
     const mapSearch = React.useMemo(() => new MapSearch(), []);
-    const [listedSellers, setListedSellers] = useState(config.data.sellers);
+    const [results, setResults] = useState(config.data.sellers);
+    const [selected, setSelected] = useState("");
+    const listedSellers = useMemo(() => selected
+        ? results.filter(seller => categoriesOf(seller).includes(selected))
+        : results, [results, selected]);
     const [currentCenter, setCurrentCenter] = useState(config.data.defaultCenter);
-    const [error, setError] = useState<string | null>(null);
     const sellerSearchService = useMemo(
         () => new SellerSearchService(config.data, mapSearch),
         [mapSearch, config.data]
     );
-    const {t} = useTranslationState()
 
-    const handleSearch = async (postcode: string, radius: number) => {
-        const result = await sellerSearchService.search(postcode, radius, config.data.country);
+    const handleSearch = async (postcode: string, radius: number, speciality: string) => {
+        const result = await sellerSearchService.search(postcode, radius, config.data.country, speciality);
 
-        if (!result) {
-            setError(t("Postcode not found"));
-            return;
-        }
+        if (!result) return false;
 
-        setListedSellers(result.sellers);
+        setSelected("");
+        setResults(result.sellers);
         setCurrentCenter(result.center);
+        return true;
     }
 
     const {collapsedListingLabel} = config.data;
@@ -39,18 +40,15 @@ export function WidgetSellerFinder({config}: Props) {
 
     return (
         <>
-            {error ? error : (
-                <>
-                    <SellerSearchForm onSearch={handleSearch} config={config} />
-                    <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
-                    {collapsedListingLabel ? (
-                        <details className="sellerListing">
-                            <summary>{collapsedListingLabel} ({listedSellers.length})</summary>
-                            {cards}
-                        </details>
-                    ) : cards}
-                </>
-            )}
+            <SellerSearchForm onSearch={handleSearch} config={config} />
+            <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
+            {collapsedListingLabel ? (
+                <details className="sellerListing">
+                    <summary>{collapsedListingLabel} ({listedSellers.length})</summary>
+                    <SpecialityButtons sellers={listedSellers} selected={selected} onSelect={setSelected} />
+                    {cards}
+                </details>
+            ) : cards}
         </>
     );
 }

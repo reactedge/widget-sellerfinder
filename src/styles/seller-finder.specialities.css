@@ -1,0 +1,47 @@
+.sellerSpecialities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--widget-space-sm);
+    margin-block: var(--widget-space-md);
+}
+
+.sellerSpecialities button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--widget-space-sm);
+    max-width: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid #bdd5e3;
+    border-radius: 20px;
+    background: #f5faff;
+    color: #155677;
+    font: 500 14px/1.4 var(--widget-font-family);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.sellerSpecialities svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.sellerSpecialities button:hover {
+    border-color: currentColor;
+    background: #e2f2fc;
+}
+
+.sellerSpecialities button[aria-pressed="true"] {
+    color: white;
+    background: #155677;
+    border-color: #155677;
+}
+
+.sellerSpecialities button:focus-visible {
+    outline: 2px solid #155677;
+    outline-offset: 2px;
+}

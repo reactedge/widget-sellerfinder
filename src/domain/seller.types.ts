@@ -6,11 +6,12 @@ export interface Seller {
     readonly id: string;
     readonly name: string;
     readonly category: string;
+    readonly categories?: readonly string[] | undefined;
     readonly lat: number;
     readonly lng: number;
     readonly description: string;
-    readonly website?: string;
-    readonly rating?: number;
+    readonly website?: string | undefined;
+    readonly rating?: number | undefined;
     readonly hours?: string;
 }
 

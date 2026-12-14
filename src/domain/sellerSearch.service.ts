@@ -16,6 +16,15 @@ export interface SellerSearchResult {
     readonly center: LatLng;
 }
 
+export function categoriesOf(seller: Seller) {
+    return [seller.category, ...(seller.categories ?? [])];
+}
+
+export function getSpecialities(sellers: readonly Seller[]): string[] {
+    if (!sellers.some(seller => seller.categories?.length)) return [];
+    return [...new Set(sellers.flatMap(categoriesOf))].sort((a, b) => a.localeCompare(b));
+}
+
 export class SellerSearchService {
     private readonly dataset: SellerFinderDataConfig;
     private readonly mapSearch: MapSearch;
@@ -28,8 +37,20 @@ export class SellerSearchService {
     async search(
         postcode: string,
         radius: number,
-        countryCode: string
+        countryCode: string,
+        speciality = ""
     ): Promise<SellerSearchResult | null> {
+
+        const candidates = speciality
+            ? this.dataset.sellers.filter(seller => categoriesOf(seller).includes(speciality))
+            : this.dataset.sellers;
+
+        if (!postcode.trim()) {
+            return {
+                sellers: candidates.map(seller => ({...seller, distance: null})),
+                center: this.dataset.defaultCenter
+            };
+        }
 
         const userLocation = await this.mapSearch.geocodePostcode(postcode, countryCode);
         if (!userLocation) return null;
@@ -41,7 +62,7 @@ export class SellerSearchService {
                 ? radius * MI_TO_KM
                 : radius;
 
-        const sellers: SellerWithDistance[] = this.dataset.sellers
+        const sellers: SellerWithDistance[] = candidates
             .map((seller: Seller) => ({
                 ...seller,
                 distance: this.mapSearch.calculateDistanceKm(

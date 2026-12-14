@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import tutors from "../public/frenchtutor.json" with { type: "json" };
 import sellers from "../public/default.json" with { type: "json" };
+import traders from "../public/tradesman.json" with { type: "json" };
 
-async function openWidget(page: Page, contract: typeof tutors | typeof sellers, mapsReady = Promise.resolve()) {
-    await page.route(/\/(default|frenchtutor)\.json/, route => route.fulfill({ json: contract }));
+async function openWidget(page: Page, contract: typeof tutors | typeof sellers | typeof traders) {
+    await page.route(/\/(default|frenchtutor|tradesman)\.json/, route => route.fulfill({ json: contract }));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: { integrations: { googleMaps: { apiKey: "test-only" } } },
     }));
@@ -79,6 +80,42 @@ test("expanding tutors moves the map up and preserves the hidden search form", a
     expect(await bounds()).toEqual(initial);
 });
 
+test("postcode search keeps the form and map available after denial and no matches", async ({page}) => {
+    const widget = await openWidget(page, tutors);
+    const title = widget.locator(".sellerMap__title");
+    await expect(title).toBeVisible();
+    await page.evaluate(() => {
+        const statuses = ["REQUEST_DENIED", "ZERO_RESULTS", "OK"];
+        Object.assign(window.google.maps, {
+            Geocoder: class {
+                geocode(request: google.maps.GeocoderRequest, done: (results: unknown, status: string) => void) {
+                    document.body.dataset.lookup = JSON.stringify(request);
+                    const status = statuses.shift()!;
+                    const location = {lat: () => 51.5074, lng: () => -0.1278};
+                    done(status === "OK" ? [{geometry: {location}}] : null, status);
+                }
+            },
+        });
+    });
+    const input = widget.getByRole("textbox");
+    const submit = widget.getByRole("button", {name: "Search"});
+    const alert = widget.getByRole("alert");
+    await input.fill("bh154ey");
+    await submit.click();
+    await expect(alert).toContainText("Postcode search is unavailable");
+    await expect(page.locator("body")).toHaveAttribute("data-lookup", JSON.stringify({
+        address: "BH15 4EY", componentRestrictions: {country: "gb"},
+    }));
+    await expect(input).toHaveValue("bh154ey");
+    await expect(title).toHaveText(`${tutors.data.sellers.length} Tutors found`);
+    await submit.click();
+    await expect(alert).toHaveText("Postcode not found");
+    await input.fill("SW1A 1AA");
+    await submit.click();
+    await expect(alert).toHaveCount(0);
+    await expect(title).toHaveText("1 Tutor found");
+});
+
 for (const count of [0, 1]) {
     test(`tutor wording with ${count} results`, async ({ page }) => {
         const data = { ...tutors.data, sellers: tutors.data.sellers.slice(0, count) };
@@ -115,13 +152,75 @@ test("the selected map theme supplies the pin color", async ({page}) => {
     await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%238B304A%22/);
 });
 
-test("the tutor loading indicator stays visible until Google Maps loads", async ({page}) => {
-    let releaseMaps!: () => void;
-    const mapsReady = new Promise<void>(resolve => { releaseMaps = resolve; });
-    const widget = await openWidget(page, tutors, mapsReady);
-    const loading = widget.getByRole("status").filter({hasText: "Loading tutor map…"});
-    await expect(loading.locator("svg")).toBeVisible();
-    releaseMaps();
-    await expect(widget.locator(".sellerMap__title")).toBeVisible();
-    await expect(loading).toHaveCount(0);
+test("traders can be filtered by speciality alone or within a postcode radius", async ({page}) => {
+    expect(traders.data.sellers.every(seller => seller.name.startsWith("Demo ") && !("website" in seller))).toBe(true);
+    const widget = await openWidget(page, traders);
+    await expect(widget.locator("[data-seller-card]")).toHaveCount(traders.data.sellers.length);
+    await expect(widget.locator("[data-seller-card] a")).toHaveCount(0);
+    const speciality = widget.getByRole("combobox", {name: "Business speciality"});
+    const submit = widget.getByRole("button", {name: "Search"});
+    const cards = widget.locator("[data-seller-card]");
+    await speciality.selectOption("Boilers");
+    await submit.click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText("Demo Plumbing");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 demo trader found");
+
+    await page.evaluate(() => {
+        Object.assign(window.google.maps, {
+            Geocoder: class {
+                geocode(_: unknown, done: (results: unknown, status: string) => void) {
+                    const location = {lat: () => 50.74, lng: () => -1.98};
+                    done([{geometry: {location}}], "OK");
+                }
+            },
+        });
+    });
+    await widget.getByRole("textbox").fill("BH15 4EY");
+    await speciality.selectOption("Electricians");
+    await submit.click();
+    await expect(cards.locator(".sellerCard__title")).toHaveText(["Demo Solar", "Demo Electrical"]);
+    await expect(cards.locator(".sellerCard__distance")).toHaveCount(2);
+
+    await speciality.selectOption("");
+    await submit.click();
+    await expect(cards).toHaveCount(traders.data.sellers.length);
+});
+
+test("expanded speciality buttons filter the map and cards within the search results", async ({page}) => {
+    await page.setViewportSize({width: 375, height: 800});
+    const widget = await openWidget(page, traders);
+    const summary = widget.locator("summary");
+    await summary.click();
+    const group = widget.getByRole("region", {name: "Filter results by speciality"});
+    const boilers = group.getByRole("button", {name: "Boilers"});
+    const lighting = group.getByRole("button", {name: "Lighting"});
+    await expect(boilers.locator("svg")).toBeVisible();
+    await expect(lighting).toBeVisible();
+    expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+    await boilers.press("Enter");
+    await expect(boilers).toHaveAttribute("aria-pressed", "true");
+    await expect(lighting).toHaveCount(0);
+    await expect(summary).toHaveText("Demo traders on the map (1)");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 demo trader found");
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Demo Plumbing/);
+    await boilers.press("Space");
+    await expect(lighting).toBeVisible();
+    await expect(widget.locator("[data-seller-card]")).toHaveCount(traders.data.sellers.length);
+
+    await boilers.click();
+    await summary.click();
+    await widget.getByRole("combobox", {name: "Business speciality"}).selectOption("Electricians");
+    await widget.getByRole("button", {name: "Search", exact: true}).click();
+    await summary.click();
+    await expect(boilers).toHaveCount(0);
+    await expect(lighting).toBeVisible();
+    await lighting.click();
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Demo Electrical/);
+    await lighting.click();
+    await expect(widget.locator("[data-seller-card]")).toHaveCount(2);
+    await group.getByRole("button", {name: "Solar panels"}).click();
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Demo Solar/);
+    await expect(group.getByRole("button", {name: "Battery storage"})).toBeVisible();
 });

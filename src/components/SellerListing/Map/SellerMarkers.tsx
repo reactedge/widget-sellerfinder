@@ -11,7 +11,8 @@ interface Props {
 }
 
 export function SellerMarkers({sellers, config}: Props) {
-    const [selected, setSelected] = useState<SellerWithDistance | null>(null);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const current = sellers.find(seller => seller.id === selectedId);
     const options = getMapTheme(config.data.mapTheme)?.markerOptions;
 
     return (
@@ -21,15 +22,15 @@ export function SellerMarkers({sellers, config}: Props) {
                     key={seller.id}
                     {...(options && {options})}
                     position={{ lat: seller.lat, lng: seller.lng }}
-                    onClick={() => setSelected(seller as SellerWithDistance)}
+                    onClick={() => setSelectedId(seller.id)}
                 />
             ))}
 
-            {selected && (
+            {current && (
                 <SellerInfo
-                    seller={selected}
+                    seller={current as SellerWithDistance}
                     unitLabel={getUnitLabel(config.data.country)}
-                    onClose={() => setSelected(null)}
+                    onClose={() => setSelectedId(null)}
                 />
             )}
         </>
