@@ -4,6 +4,7 @@ import {mapThemeTypes} from "../../domain/seller.types.ts";
 export const WidgetConfigSchema = z.object({
     data: z.object({
         mapTheme: z.enum(mapThemeTypes).optional(),
+        showListing: z.boolean().optional(),
         collapsedListingLabel: z.string().trim().min(1).optional(),
         sellers: z.array(
             z.object({
@@ -27,7 +28,10 @@ export const WidgetConfigSchema = z.object({
         zoom: z.number().int().positive(),
 
         country: z.string().length(2)
-    }).strict(),
+    }).strict().refine(data => !data.showListing || Boolean(data.collapsedListingLabel), {
+        path: ["collapsedListingLabel"],
+        message: "A listing label is required when showListing is true."
+    }),
 
     translations: z.record(z.string(), z.string()).optional(),
     integration: z.object({

@@ -31,6 +31,7 @@ export type MapThemeType = typeof mapThemeTypes[number];
 
 export interface SellerFinderDataConfig {
     readonly mapTheme?: MapThemeType | undefined;
+    readonly showListing?: boolean | undefined;
     readonly collapsedListingLabel?: string | undefined;
     readonly sellers: readonly Seller[];
     readonly defaultCenter: LatLng;

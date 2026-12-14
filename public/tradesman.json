@@ -1,5 +1,6 @@
 {
   "data": {
+    "showListing": true,
     "collapsedListingLabel": "Demo traders on the map",
     "sellers": [
       {
