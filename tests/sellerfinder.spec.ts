@@ -76,6 +76,42 @@ test("expanding tutors moves the map up and preserves the hidden search form", a
     expect(await bounds()).toEqual(initial);
 });
 
+test("postcode search keeps the form and map available after denial and no matches", async ({page}) => {
+    const widget = await openWidget(page, tutors);
+    const title = widget.locator(".sellerMap__title");
+    await expect(title).toBeVisible();
+    await page.evaluate(() => {
+        const statuses = ["REQUEST_DENIED", "ZERO_RESULTS", "OK"];
+        Object.assign(window.google.maps, {
+            Geocoder: class {
+                geocode(request: google.maps.GeocoderRequest, done: (results: unknown, status: string) => void) {
+                    document.body.dataset.lookup = JSON.stringify(request);
+                    const status = statuses.shift()!;
+                    const location = {lat: () => 51.5074, lng: () => -0.1278};
+                    done(status === "OK" ? [{geometry: {location}}] : null, status);
+                }
+            },
+        });
+    });
+    const input = widget.getByRole("textbox");
+    const submit = widget.getByRole("button", {name: "Search"});
+    const alert = widget.getByRole("alert");
+    await input.fill("bh154ey");
+    await submit.click();
+    await expect(alert).toContainText("Postcode search is unavailable");
+    await expect(page.locator("body")).toHaveAttribute("data-lookup", JSON.stringify({
+        address: "BH15 4EY", componentRestrictions: {country: "gb"},
+    }));
+    await expect(input).toHaveValue("bh154ey");
+    await expect(title).toHaveText(`${tutors.data.sellers.length} Tutors found`);
+    await submit.click();
+    await expect(alert).toHaveText("Postcode not found");
+    await input.fill("SW1A 1AA");
+    await submit.click();
+    await expect(alert).toHaveCount(0);
+    await expect(title).toHaveText("1 Tutor found");
+});
+
 for (const count of [0, 1]) {
     test(`tutor wording with ${count} results`, async ({ page }) => {
         const data = { ...tutors.data, sellers: tutors.data.sellers.slice(0, count) };

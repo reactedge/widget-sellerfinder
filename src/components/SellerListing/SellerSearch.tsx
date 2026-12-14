@@ -4,19 +4,30 @@ import {getDistanceOptions} from "../../domain/sellerSearch.service.ts";
 import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 
 interface SearchFormProps {
-    readonly onSearch: (postcode: string, distanceMiles: number) => void;
+    readonly onSearch: (postcode: string, distanceMiles: number) => Promise<boolean>;
     readonly config: ResolvedSellerFinderConfig
 }
 
 export function SellerSearchForm({ onSearch, config }: SearchFormProps) {
     const [postcode, setPostcode] = useState("");
     const [distance, setDistance] = useState(BASE_RADIUS_KM[0] as number);
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const {t} = useTranslationState();
 
-    function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        if (!postcode.trim()) return;
-        onSearch(postcode.trim(), distance);
+        if (pending || !postcode.trim()) return;
+        setPending(true);
+        setError(null);
+        try {
+            const found = await onSearch(postcode.trim(), distance);
+            if (!found) setError(t("Postcode not found"));
+        } catch {
+            setError(t("Postcode search is unavailable. Please try again later."));
+        } finally {
+            setPending(false);
+        }
     }
 
     return (
@@ -42,9 +53,10 @@ export function SellerSearchForm({ onSearch, config }: SearchFormProps) {
                 ))}
             </select>
 
-            <button type="submit" className="sellerSearchForm__button">
+            <button type="submit" className="sellerSearchForm__button" disabled={pending}>
                 {t("Search")}
             </button>
+            {error && <span role="alert">{error}</span>}
         </form>
     );
 }

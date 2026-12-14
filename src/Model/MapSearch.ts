@@ -4,18 +4,22 @@ export class MapSearch {
         countryCode: string
     ): Promise<{ lat: number; lng: number } | null> {
         const geocoder = new google.maps.Geocoder();
+        const address = countryCode.toLowerCase() === "gb"
+            ? postcode.toUpperCase().replace(/\s/g, "").replace(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/, "$1 $2")
+            : postcode.trim();
 
-        return new Promise(resolve => {
-            geocoder.geocode({ address: postcode, componentRestrictions: { country: countryCode } }, (results, status) => {
-                if (status === google.maps.GeocoderStatus.OK && results && results.length > 0) {
-                    const loc = results[0]?.geometry.location;
-                    if (loc === undefined)  resolve(null);
-                    else {
-                        resolve({ lat: loc.lat(), lng: loc.lng() });
-                    }
-                } else {
+        return new Promise((resolve, reject) => {
+            geocoder.geocode({address, componentRestrictions: {country: countryCode}}, (results, status) => {
+                if (status === "ZERO_RESULTS") {
                     resolve(null);
+                    return;
                 }
+                const location = results?.[0]?.geometry.location;
+                if (status !== "OK" || !location) {
+                    reject(new Error(`Postcode lookup failed (${status})`));
+                    return;
+                }
+                resolve({lat: location.lat(), lng: location.lng()});
             });
         });
     }
