@@ -5,6 +5,10 @@
     margin-bottom: var(--widget-space-lg);
 }
 
+.sellerSearchForm:has(~ .sellerListing[open]) {
+    display: none;
+}
+
 .sellerSearchForm__input {
     padding: var(--widget-space-sm);
     font-size: 14px;

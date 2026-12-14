@@ -50,6 +50,32 @@ for (const contract of [tutors, sellers]) {
     });
 }
 
+test("expanding tutors moves the map up and preserves the hidden search form", async ({page}) => {
+    const widget = await openWidget(page, tutors);
+    const form = widget.locator(".sellerSearchForm");
+    const postcode = form.getByRole("textbox");
+    const distance = form.getByRole("combobox");
+    const toggle = widget.locator("summary");
+    const map = widget.locator(".sellerMap");
+    await expect(map).toBeVisible();
+    await postcode.fill("SW1A 1AA");
+    const [radius] = await distance.selectOption({index: 1});
+    const bounds = () => map.evaluate(el => ({top: el.offsetTop, height: el.offsetHeight}));
+    const initial = await bounds();
+
+    await toggle.click();
+    await expect(form).toBeHidden();
+    const expanded = await bounds();
+    expect(expanded.top).toBeLessThan(initial.top);
+    expect(expanded.height).toBe(initial.height);
+
+    await toggle.press("Enter");
+    await expect(form).toBeVisible();
+    await expect(postcode).toHaveValue("SW1A 1AA");
+    await expect(distance).toHaveValue(radius!);
+    expect(await bounds()).toEqual(initial);
+});
+
 for (const count of [0, 1]) {
     test(`tutor wording with ${count} results`, async ({ page }) => {
         const data = { ...tutors.data, sellers: tutors.data.sellers.slice(0, count) };
