@@ -1,16 +1,11 @@
 .sellerMap {
-    --seller-map-height: 400px;
     position: relative;
     width: 100%;
 }
 
 .sellerMap__canvas {
     width: 100%;
-    height: var(--seller-map-height);
-}
-
-.sellerMap:has(+ .sellerListing[open]) .sellerMap__canvas {
-    height: calc(var(--seller-map-height) * 2 / 3);
+    height: 400px;
 }
 
 .sellerMap__title {

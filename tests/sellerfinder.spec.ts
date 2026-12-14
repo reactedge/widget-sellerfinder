@@ -43,7 +43,9 @@ for (const contract of [tutors, sellers]) {
             await expect(toggle).toHaveText(`Tutor list (${tutors.data.sellers.length})`);
             await expect(cards.first()).toBeHidden();
             await toggle.click();
-            await expect.poll(() => map.evaluate(el => el.clientHeight)).toBe(267);
+            await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(133);
+            await expect(map).toHaveCSS("height", "400px");
+            await expect(cards.first()).toBeInViewport();
             await expect(cards.first()).toBeVisible();
             await toggle.press("Enter");
             await expect(map).toHaveCSS("height", "400px");
@@ -53,6 +55,27 @@ for (const contract of [tutors, sellers]) {
         }
     });
 }
+
+test("opening the tutor list scrolls its containing panel without moving the page", async ({page}) => {
+    await page.emulateMedia({reducedMotion: "reduce"});
+    const widget = await openWidget(page, tutors);
+    await expect(widget.locator(".sellerMap__canvas")).toBeVisible();
+    await widget.evaluate(host => {
+        const panel = document.createElement("section");
+        panel.style.cssText = "height: 560px; overflow-y: auto";
+        host.before(panel);
+        panel.append(host);
+    });
+    const panel = page.locator("body > section");
+    const toggle = widget.locator("summary");
+    await toggle.press("Enter");
+    await expect.poll(() => panel.evaluate(el => Math.round(el.scrollTop))).toBe(133);
+    await expect(widget.locator("[data-seller-card]").first()).toBeInViewport();
+    await expect(widget.locator(".sellerMap__canvas")).toHaveCSS("height", "400px");
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await toggle.click();
+    await expect.poll(() => panel.evaluate(el => el.scrollTop)).toBe(0);
+});
 
 for (const count of [0, 1]) {
     test(`tutor wording with ${count} results`, async ({ page }) => {
