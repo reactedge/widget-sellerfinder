@@ -1,24 +1,14 @@
-import {useEffect, useMemo, useRef, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
+import {SellerResultsPublisher} from "../Model/SellerResultsPublisher.ts";
 import {MapSearch} from "../Model/MapSearch.ts";
 import {categoriesOf, SellerSearchService} from "../domain/sellerSearch.service.ts";
-import type {ResolvedSellerFinderConfig, Seller} from "../domain/seller.types.ts";
-
-function publishResults(sellers: readonly Seller[]) {
-    window.dispatchEvent(new CustomEvent("reactedge:seller-results", {detail: {sellers}}));
-}
+import type {ResolvedSellerFinderConfig} from "../domain/seller.types.ts";
 
 export function useSellerSearch(config: ResolvedSellerFinderConfig) {
     const mapSearch = useMemo(() => new MapSearch(), []);
     const [results, setResults] = useState(config.data.sellers);
-    const latest = useRef<readonly Seller[] | null>(null);
-
-    useEffect(() => {
-        const reply = () => {
-            if (latest.current !== null) publishResults(latest.current);
-        };
-        window.addEventListener("reactedge:request-seller-results", reply);
-        return () => window.removeEventListener("reactedge:request-seller-results", reply);
-    }, []);
+    const [publisher] = useState(() => new SellerResultsPublisher());
+    useEffect(() => publisher.listenForRequests(), [publisher]);
 
     const [selected, setSelected] = useState("");
     const listedSellers = useMemo(() => selected
@@ -38,8 +28,7 @@ export function useSellerSearch(config: ResolvedSellerFinderConfig) {
         setSelected("");
         setResults(result.sellers);
         setCurrentCenter(result.center);
-        latest.current = result.sellers;
-        publishResults(result.sellers);
+        publisher.publish(result.sellers);
         return true;
     }
 
