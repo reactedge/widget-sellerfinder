@@ -163,6 +163,11 @@ test("the tutor loading indicator stays visible until Google Maps loads", async 
     await expect(loading).toHaveCount(0);
 });
 
+test("the tradesman map uses orange pins", async ({page}) => {
+    await openWidget(page, traders);
+    await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%23FF782D%22/);
+});
+
 test("traders can be filtered by speciality alone or within a postcode radius", async ({page}) => {
     expect(traders.data.sellers.every(seller => seller.name.startsWith("Demo "))).toBe(true);
     const widget = await openWidget(page, traders);

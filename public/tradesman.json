@@ -1,5 +1,6 @@
 {
   "data": {
+    "mapTheme": "tradesman",
     "showListing": true,
     "collapsedListingLabel": "Demo traders on the map",
     "sellers": [
