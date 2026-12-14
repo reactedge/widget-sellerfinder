@@ -30,7 +30,7 @@ export function SellerMap({ sellers, currentCenter, config }: SellerMapProps) {
                 <GoogleMap
                     key={sellers.length}
                     {...(theme && {options: theme.options})}
-                    mapContainerClassName="sellerMap__canvas"
+                    mapContainerStyle={{ width: "100%", height: "400px" }}
                     center={currentCenter}
                     zoom={config.data.zoom}
                 >

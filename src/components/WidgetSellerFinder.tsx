@@ -1,4 +1,3 @@
-import {useListingScroll} from "../hooks/listing/useListingScroll.ts";
 import {SellerMap} from "./SellerListing/Map.tsx";
 import {SellerSearchForm} from "./SellerListing/SellerSearch.tsx";
 import React, {useMemo, useState} from "react";
@@ -13,7 +12,6 @@ type Props = {
 }
 
 export function WidgetSellerFinder({config}: Props) {
-    const onListingToggle = useListingScroll();
     const mapSearch = React.useMemo(() => new MapSearch(), []);
     const [listedSellers, setListedSellers] = useState(config.data.sellers);
     const [currentCenter, setCurrentCenter] = useState(config.data.defaultCenter);
@@ -46,7 +44,7 @@ export function WidgetSellerFinder({config}: Props) {
                     <SellerSearchForm onSearch={handleSearch} config={config} />
                     <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
                     {collapsedListingLabel ? (
-                        <details className="sellerListing" onToggle={onListingToggle}>
+                        <details className="sellerListing">
                             <summary>{collapsedListingLabel} ({listedSellers.length})</summary>
                             {cards}
                         </details>
