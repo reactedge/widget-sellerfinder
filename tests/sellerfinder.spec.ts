@@ -2,27 +2,30 @@ import { expect, test, type Page } from "@playwright/test";
 import tutors from "../public/frenchtutor.json" with { type: "json" };
 import sellers from "../public/default.json" with { type: "json" };
 
-async function openWidget(page: Page, contract: typeof tutors | typeof sellers) {
+async function openWidget(page: Page, contract: typeof tutors | typeof sellers, mapsReady = Promise.resolve()) {
     await page.route(/\/(default|frenchtutor)\.json/, route => route.fulfill({ json: contract }));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: { integrations: { googleMaps: { apiKey: "test-only" } } },
     }));
-    await page.route("https://maps.googleapis.com/**", route => route.fulfill({
-        contentType: "application/javascript",
-        body: `window.google = { maps: {
-            Map: class {
-                constructor(element, options) { document.body.dataset.map = JSON.stringify(options ?? {}); }
-                setCenter() {} setZoom() {} setOptions() {}
-            },
-            Marker: class {
-                constructor(options) { document.body.dataset.icon = options.icon ?? "default"; }
-                setMap() {} setPosition() {} setOptions() {}
-            },
-            event: { addListener() {}, removeListener() {} }
-        }};
-        window.initMap();`,
-    }));
-    await page.goto("/?reactedge_debug=eager");
+    await page.route("https://maps.googleapis.com/**", async route => {
+        await mapsReady;
+        await route.fulfill({
+            contentType: "application/javascript",
+            body: `window.google = { maps: {
+                Map: class {
+                    constructor(element, options) { document.body.dataset.map = JSON.stringify(options ?? {}); }
+                    setCenter() {} setZoom() {} setOptions() {}
+                },
+                Marker: class {
+                    constructor(options) { document.body.dataset.icon = options.icon ?? "default"; }
+                    setMap() {} setPosition() {} setOptions() {}
+                },
+                event: { addListener() {}, removeListener() {} }
+            }};
+            window.initMap();`,
+        });
+    });
+    await page.goto("/?reactedge_debug=eager", {waitUntil: "domcontentloaded"});
     return page.locator("sellerfinder-widget");
 }
 
@@ -110,4 +113,15 @@ test("the selected map theme supplies the pin color", async ({page}) => {
     const data = {...sellers.data, mapTheme: "cafe"};
     await openWidget(page, {...sellers, data});
     await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%238B304A%22/);
+});
+
+test("the tutor loading indicator stays visible until Google Maps loads", async ({page}) => {
+    let releaseMaps!: () => void;
+    const mapsReady = new Promise<void>(resolve => { releaseMaps = resolve; });
+    const widget = await openWidget(page, tutors, mapsReady);
+    const loading = widget.getByRole("status").filter({hasText: "Loading tutor map…"});
+    await expect(loading.locator("svg")).toBeVisible();
+    releaseMaps();
+    await expect(widget.locator(".sellerMap__title")).toBeVisible();
+    await expect(loading).toHaveCount(0);
 });
