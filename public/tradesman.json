@@ -33,6 +33,19 @@
         ]
       },
       {
+        "id": "southern-cross-solar",
+        "name": "Southern Cross Solar Ltd",
+        "category": "Electricians",
+        "lat": 50.7382,
+        "lng": -1.9945,
+        "description": "Solar PV and battery storage installation for homes and businesses across Dorset",
+        "website": "https://scsolarltd.co.uk/",
+        "categories": [
+          "Solar panels",
+          "Battery storage"
+        ]
+      },
+      {
         "id": "poole-outbuildings",
         "name": "Poole Outbuildings & Carpentry Services",
         "category": "Carpenters",

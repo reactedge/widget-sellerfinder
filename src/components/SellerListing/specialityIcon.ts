@@ -8,6 +8,8 @@ register(["Plumbers", "Bathrooms"], "M2 12h20M4 12V6a3 3 0 0 1 6 0M3 12l2 7h14l2
 register(["Kitchens"], "M3 9h18M5 9v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M7 6h10m-7 0V4h4v2");
 register(["Boilers", "Central heating"], "M12 2c1 6-7 8-7 13a7 7 0 0 0 14 0c0-3-1-5-3-7l-1 4c0-5-1-8-3-10Zm0 20q-6-2 0-9 6 7 0 9Z");
 register(["Electricians", "Rewiring", "Electrical fault finding"], "M14 2 4 14h7l-1 8 10-12h-7Z");
+register(["Solar panels"], "M12 2v2m-7 0 2 2m12-2-2 2M8 10a4 4 0 0 1 8 0M5 11h14l3 10H2ZM10 11 9 21m5-10 1 10M4 16h16");
+register(["Battery storage"], "M2 6h18v12H2ZM22 10v4M5 12h4m-2-2v4m6-2h4");
 register(["Sockets"], "M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0ZM12 18v4");
 register(["Lighting"], "M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4");
 register(["Carpenters", "Carpentry", "Woodwork"], "m3 20 10-11 3 3L6 23ZM8 5l3-3 5 1 6 6-4 4Z");

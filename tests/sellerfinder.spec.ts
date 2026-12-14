@@ -173,9 +173,8 @@ test("traders can be filtered by speciality alone or within a postcode radius", 
     await widget.getByRole("textbox").fill("BH15 4EY");
     await speciality.selectOption("Electricians");
     await submit.click();
-    await expect(cards).toHaveCount(1);
-    await expect(cards).toContainText("NCD Electrical");
-    await expect(cards.locator(".sellerCard__distance")).toHaveCount(1);
+    await expect(cards.locator(".sellerCard__title")).toHaveText(["Southern Cross Solar Ltd", "NCD Electrical"]);
+    await expect(cards.locator(".sellerCard__distance")).toHaveCount(2);
 
     await speciality.selectOption("");
     await submit.click();
@@ -212,6 +211,10 @@ test("expanded speciality buttons filter the map and cards within the search res
     await expect(boilers).toHaveCount(0);
     await expect(lighting).toBeVisible();
     await lighting.click();
-    await lighting.click();
     await expect(widget.locator("[data-seller-card]")).toHaveText(/NCD Electrical/);
+    await lighting.click();
+    await expect(widget.locator("[data-seller-card]")).toHaveCount(2);
+    await group.getByRole("button", {name: "Solar panels"}).click();
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Southern Cross Solar Ltd/);
+    await expect(group.getByRole("button", {name: "Battery storage"})).toBeVisible();
 });
