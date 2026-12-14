@@ -35,20 +35,20 @@ export function WidgetSellerFinder({config}: Props) {
         return true;
     }
 
-    const {collapsedListingLabel} = config.data;
+    const {showListing, collapsedListingLabel} = config.data;
     const cards = <SellerResultsCards sellers={listedSellers as SellerWithDistance[]} config={config} />;
 
     return (
         <>
             <SellerSearchForm onSearch={handleSearch} config={config} />
             <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
-            {collapsedListingLabel ? (
+            {showListing !== false && (collapsedListingLabel ? (
                 <details className="sellerListing">
                     <summary>{collapsedListingLabel} ({listedSellers.length})</summary>
                     <SpecialityButtons sellers={listedSellers} selected={selected} onSelect={setSelected} />
                     {cards}
                 </details>
-            ) : cards}
+            ) : cards)}
         </>
     );
 }

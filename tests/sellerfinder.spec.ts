@@ -225,3 +225,11 @@ test("expanded speciality buttons filter the map and cards within the search res
     await expect(widget.locator("[data-seller-card]")).toHaveText(/Demo Solar/);
     await expect(group.getByRole("button", {name: "Battery storage"})).toBeVisible();
 });
+
+test("hiding the listing keeps the trader map and search without cards or a toggle", async ({page}) => {
+    const data = {...traders.data, showListing: false};
+    const widget = await openWidget(page, {...traders, data});
+    await expect(widget.locator(".sellerMap__title")).toHaveText(`${data.sellers.length} demo traders found`);
+    await expect(widget.getByRole("button", {name: "Search"})).toBeVisible();
+    await expect(widget.locator("summary, .sellerListing, [data-seller-card]")).toHaveCount(0);
+});
