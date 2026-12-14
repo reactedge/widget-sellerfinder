@@ -181,3 +181,37 @@ test("traders can be filtered by speciality alone or within a postcode radius", 
     await submit.click();
     await expect(cards).toHaveCount(traders.data.sellers.length);
 });
+
+test("expanded speciality buttons filter the map and cards within the search results", async ({page}) => {
+    await page.setViewportSize({width: 375, height: 800});
+    const widget = await openWidget(page, traders);
+    const summary = widget.locator("summary");
+    await summary.click();
+    const group = widget.getByRole("region", {name: "Filter results by speciality"});
+    const boilers = group.getByRole("button", {name: "Boilers"});
+    const lighting = group.getByRole("button", {name: "Lighting"});
+    await expect(boilers.locator("svg")).toBeVisible();
+    await expect(lighting).toBeVisible();
+    expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+    await boilers.press("Enter");
+    await expect(boilers).toHaveAttribute("aria-pressed", "true");
+    await expect(lighting).toHaveCount(0);
+    await expect(summary).toHaveText("Traders on the map (1)");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 trader found");
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Finch Plumbing/);
+    await boilers.press("Space");
+    await expect(lighting).toBeVisible();
+    await expect(widget.locator("[data-seller-card]")).toHaveCount(traders.data.sellers.length);
+
+    await boilers.click();
+    await summary.click();
+    await widget.getByRole("combobox", {name: "Business speciality"}).selectOption("Electricians");
+    await widget.getByRole("button", {name: "Search", exact: true}).click();
+    await summary.click();
+    await expect(boilers).toHaveCount(0);
+    await expect(lighting).toBeVisible();
+    await lighting.click();
+    await lighting.click();
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/NCD Electrical/);
+});

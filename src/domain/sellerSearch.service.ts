@@ -16,7 +16,7 @@ export interface SellerSearchResult {
     readonly center: LatLng;
 }
 
-function categoriesOf(seller: Seller) {
+export function categoriesOf(seller: Seller) {
     return [seller.category, ...(seller.categories ?? [])];
 }
 
