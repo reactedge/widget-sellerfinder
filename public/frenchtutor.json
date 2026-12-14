@@ -152,6 +152,7 @@
     "country": "gb"
   },
   "translations": {
+    "Loading map…": "Loading tutor map…",
     "%1 seller found": "%1 Tutor found",
     "%1 sellers found": "%1 Tutors found",
     "No sellers found within the selected distance.": "No Tutors found within the selected distance.",

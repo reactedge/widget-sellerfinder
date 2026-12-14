@@ -8,22 +8,25 @@ async function openWidget(page: Page, contract: typeof tutors | typeof sellers |
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: { integrations: { googleMaps: { apiKey: "test-only" } } },
     }));
-    await page.route("https://maps.googleapis.com/**", route => route.fulfill({
-        contentType: "application/javascript",
-        body: `window.google = { maps: {
-            Map: class {
-                constructor(element, options) { document.body.dataset.map = JSON.stringify(options ?? {}); }
-                setCenter() {} setZoom() {} setOptions() {}
-            },
-            Marker: class {
-                constructor(options) { document.body.dataset.icon = options.icon ?? "default"; }
-                setMap() {} setPosition() {} setOptions() {}
-            },
-            event: { addListener() {}, removeListener() {} }
-        }};
-        window.initMap();`,
-    }));
-    await page.goto("/?reactedge_debug=eager");
+    await page.route("https://maps.googleapis.com/**", async route => {
+        await mapsReady;
+        await route.fulfill({
+            contentType: "application/javascript",
+            body: `window.google = { maps: {
+                Map: class {
+                    constructor(element, options) { document.body.dataset.map = JSON.stringify(options ?? {}); }
+                    setCenter() {} setZoom() {} setOptions() {}
+                },
+                Marker: class {
+                    constructor(options) { document.body.dataset.icon = options.icon ?? "default"; }
+                    setMap() {} setPosition() {} setOptions() {}
+                },
+                event: { addListener() {}, removeListener() {} }
+            }};
+            window.initMap();`,
+        });
+    });
+    await page.goto("/?reactedge_debug=eager", {waitUntil: "domcontentloaded"});
     return page.locator("sellerfinder-widget");
 }
 
