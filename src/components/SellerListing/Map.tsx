@@ -1,4 +1,5 @@
-import { GoogleMap, LoadScript } from "@react-google-maps/api";
+import {MapLoader} from "./Map/MapLoader.tsx";
+import { GoogleMap } from "@react-google-maps/api";
 import {SellerMarkers} from "./Map/SellerMarkers.tsx";
 import type {LatLng, ResolvedSellerFinderConfig, Seller} from "../../domain/seller.types.ts";
 import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
@@ -18,7 +19,7 @@ export function SellerMap({ sellers, currentCenter, config }: SellerMapProps) {
     if (apiKey === undefined) return null;
 
     return (
-        <LoadScript googleMapsApiKey={apiKey}>
+        <MapLoader googleMapsApiKey={apiKey}>
             <section className="sellerMap" data-theme={theme?.appearance}>
                 <output className="sellerMap__title">
                     {sellers.length === 1
@@ -36,6 +37,6 @@ export function SellerMap({ sellers, currentCenter, config }: SellerMapProps) {
                     <SellerMarkers sellers={sellers} config={config} />
                 </GoogleMap>
             </section>
-        </LoadScript>
+        </MapLoader>
     );
 }
