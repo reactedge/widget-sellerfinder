@@ -14,7 +14,7 @@ export const WidgetConfigSchema = z.object({
                 lat: z.number(),
                 lng: z.number(),
                 description: z.string(),
-                website: z.url(),
+                website: z.url().optional(),
                 rating: z.number().min(0).max(5).optional()
             }).strict()
         ),

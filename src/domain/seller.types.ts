@@ -10,7 +10,7 @@ export interface Seller {
     readonly lat: number;
     readonly lng: number;
     readonly description: string;
-    readonly website?: string;
+    readonly website?: string | undefined;
     readonly rating?: number | undefined;
     readonly hours?: string;
 }

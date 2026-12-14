@@ -150,15 +150,18 @@ test("the selected map theme supplies the pin color", async ({page}) => {
 });
 
 test("traders can be filtered by speciality alone or within a postcode radius", async ({page}) => {
+    expect(traders.data.sellers.every(seller => seller.name.startsWith("Demo ") && !("website" in seller))).toBe(true);
     const widget = await openWidget(page, traders);
+    await expect(widget.locator("[data-seller-card]")).toHaveCount(traders.data.sellers.length);
+    await expect(widget.locator("[data-seller-card] a")).toHaveCount(0);
     const speciality = widget.getByRole("combobox", {name: "Business speciality"});
     const submit = widget.getByRole("button", {name: "Search"});
     const cards = widget.locator("[data-seller-card]");
     await speciality.selectOption("Boilers");
     await submit.click();
     await expect(cards).toHaveCount(1);
-    await expect(cards).toContainText("Finch Plumbing");
-    await expect(widget.locator(".sellerMap__title")).toHaveText("1 trader found");
+    await expect(cards).toContainText("Demo Plumbing");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 demo trader found");
 
     await page.evaluate(() => {
         Object.assign(window.google.maps, {
@@ -173,7 +176,7 @@ test("traders can be filtered by speciality alone or within a postcode radius", 
     await widget.getByRole("textbox").fill("BH15 4EY");
     await speciality.selectOption("Electricians");
     await submit.click();
-    await expect(cards.locator(".sellerCard__title")).toHaveText(["Southern Cross Solar Ltd", "NCD Electrical"]);
+    await expect(cards.locator(".sellerCard__title")).toHaveText(["Demo Solar", "Demo Electrical"]);
     await expect(cards.locator(".sellerCard__distance")).toHaveCount(2);
 
     await speciality.selectOption("");
@@ -196,9 +199,9 @@ test("expanded speciality buttons filter the map and cards within the search res
     await boilers.press("Enter");
     await expect(boilers).toHaveAttribute("aria-pressed", "true");
     await expect(lighting).toHaveCount(0);
-    await expect(summary).toHaveText("Traders on the map (1)");
-    await expect(widget.locator(".sellerMap__title")).toHaveText("1 trader found");
-    await expect(widget.locator("[data-seller-card]")).toHaveText(/Finch Plumbing/);
+    await expect(summary).toHaveText("Demo traders on the map (1)");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 demo trader found");
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Demo Plumbing/);
     await boilers.press("Space");
     await expect(lighting).toBeVisible();
     await expect(widget.locator("[data-seller-card]")).toHaveCount(traders.data.sellers.length);
@@ -211,10 +214,10 @@ test("expanded speciality buttons filter the map and cards within the search res
     await expect(boilers).toHaveCount(0);
     await expect(lighting).toBeVisible();
     await lighting.click();
-    await expect(widget.locator("[data-seller-card]")).toHaveText(/NCD Electrical/);
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Demo Electrical/);
     await lighting.click();
     await expect(widget.locator("[data-seller-card]")).toHaveCount(2);
     await group.getByRole("button", {name: "Solar panels"}).click();
-    await expect(widget.locator("[data-seller-card]")).toHaveText(/Southern Cross Solar Ltd/);
+    await expect(widget.locator("[data-seller-card]")).toHaveText(/Demo Solar/);
     await expect(group.getByRole("button", {name: "Battery storage"})).toBeVisible();
 });
