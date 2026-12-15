@@ -17,10 +17,14 @@ export function SellerMarkers({sellers, config}: Props) {
 
     return (
         <>
-            {sellers.map(seller => (
+            {sellers.map((seller, index) => (
                 <Marker
                     key={seller.id}
-                    {...(options && {options})}
+                    options={{
+                        ...options,
+                        optimized: false,
+                        title: seller.name.trim(),
+                    }}
                     position={{ lat: seller.lat, lng: seller.lng }}
                     onClick={() => setSelectedId(seller.id)}
                 />

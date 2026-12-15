@@ -26,7 +26,7 @@ export interface SellerFinderWidgetConfig {
     readonly translations?: TranslationsConfig
 }
 
-export const mapThemeTypes = ["cafe"] as const;
+export const mapThemeTypes = ["cafe", "tradesman"] as const;
 export type MapThemeType = typeof mapThemeTypes[number];
 
 export interface SellerFinderDataConfig {
