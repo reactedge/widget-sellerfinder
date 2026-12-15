@@ -4,6 +4,7 @@ const cream = "#F7F4EE";
 const navy = "#233F78";
 const burgundy = "#8B304A";
 const orange = "#FF782D";
+const artistClay = "#9C554E";
 
 const mutedMapOptions: google.maps.MapOptions = {
     backgroundColor: cream,
@@ -32,6 +33,7 @@ interface MapTheme {
 }
 
 const themes: Record<MapThemeType, MapTheme> = {
+    artist: {options: mutedMapOptions, markerOptions: createMarkerOptions(artistClay), appearance: "muted"},
     cafe: {options: mutedMapOptions, markerOptions: createMarkerOptions(burgundy), appearance: "muted"},
     tradesman: {options: mutedMapOptions, markerOptions: createMarkerOptions(orange), appearance: "muted"},
 };
