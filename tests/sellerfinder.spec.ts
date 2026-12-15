@@ -14,11 +14,20 @@ async function openWidget(page: Page, contract: typeof tutors | typeof sellers |
             contentType: "application/javascript",
             body: `window.google = { maps: {
                 Map: class {
-                    constructor(element, options) { document.body.dataset.map = JSON.stringify(options ?? {}); }
+                    constructor(element, options) { this.element = element; document.body.dataset.map = JSON.stringify(options ?? {}); }
                     setCenter() {} setZoom() {} setOptions() {}
                 },
                 Marker: class {
-                    constructor(options) { document.body.dataset.icon = options.icon ?? "default"; }
+                    constructor(options) {
+                        document.body.dataset.icon = options.icon ?? "default";
+                        if (options.optimized === false) {
+                            const pin = document.createElement("span");
+                            pin.setAttribute("role", "button");
+                            pin.tabIndex = 0;
+                            pin.title = options.title ?? "";
+                            options.map.element.append(pin);
+                        }
+                    }
                     setMap() {} setPosition() {} setOptions() {}
                 },
                 event: { addListener() {}, removeListener() {} }
@@ -29,6 +38,15 @@ async function openWidget(page: Page, contract: typeof tutors | typeof sellers |
     await page.goto("/?reactedge_debug=eager", {waitUntil: "domcontentloaded"});
     return page.locator("sellerfinder-widget");
 }
+
+test("map buttons announce seller names and handle whitespace-only names", async ({page}) => {
+    const [first, second] = sellers.data.sellers;
+    const data = {...sellers.data, sellers: [first!, {...second!, name: "   "}]};
+    const widget = await openWidget(page, {...sellers, data});
+    const pins = widget.locator(".sellerMap").getByRole("button");
+    await expect(pins.first()).toHaveAccessibleName(first!.name);
+    await expect(pins.nth(1)).toHaveAccessibleName("Seller 2");
+});
 
 for (const contract of [tutors, sellers]) {
     const isTutorList = contract === tutors;
