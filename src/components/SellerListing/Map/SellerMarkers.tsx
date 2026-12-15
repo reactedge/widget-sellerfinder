@@ -23,7 +23,7 @@ export function SellerMarkers({sellers, config}: Props) {
                     options={{
                         ...options,
                         optimized: false,
-                        title: seller.name.trim(),
+                        title: seller.name.trim() || `Seller ${index + 1}`,
                     }}
                     position={{ lat: seller.lat, lng: seller.lng }}
                     onClick={() => setSelectedId(seller.id)}
