@@ -1,5 +1,16 @@
 # @reactedge/sellerfinder
 
+Install with `npm install @reactedge/sellerfinder`. The host supplies React and React DOM.
+
+```tsx
+import { WidgetComponent } from "@reactedge/sellerfinder/ssr";
+```
+
+Pass directory data and its accessible label. The preview needs no Maps key. See the exported declarations for the exact props.
+Use the package component for initial HTML and retain the existing client handoff.
+
+## Existing adapter installations
+
 Install with `pnpm add -E @reactedge/sellerfinder` in a React 19 Next.js app using
 the ReactEdge adapter. The app supplies React and React DOM. The adapter
 calls the named `Widget` export. Keep the store manifest and runtime settings
