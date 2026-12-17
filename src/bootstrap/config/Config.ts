@@ -18,7 +18,7 @@ export interface RawWidgetConfig {
     translations?: TranslationsConfig
 }
 
-export const WIDGET_ID = 'sellerfinder';
+export { WIDGET_ID } from "./widgetId.ts";
 
 /**
  * Validates and resolves the Contact Us widget configuration.

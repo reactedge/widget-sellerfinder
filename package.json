@@ -1,7 +1,8 @@
 {
   "name": "widget-sellerfinder",
   "private": true,
-  "version": "0.0.10",
+  "version": "0.0.11",
+  "description": "ReactEdge Seller Finder widget",
   "type": "module",
   "scripts": {
     "dev": "vite",

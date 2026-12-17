@@ -28,3 +28,7 @@ and `npm pack ./dist/npm` to build a local tarball.
 ## Server rendering
 
 Import `WidgetComponent` from `@reactedge/sellerfinder/ssr` for initial HTML. See `ssr.d.ts` for props. This entry does not mount a React root or load external services. Pass the directory data and accessible label. The preview needs no Maps key.
+
+## Typed imports
+
+Use the named `Widget` export from `@reactedge/sellerfinder` for mounting and `WidgetComponent` from `@reactedge/sellerfinder/ssr` for the preview. Both entries include TypeScript declarations. Build from the platform checkout with the shared npm package preset.
