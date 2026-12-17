@@ -1,4 +1,4 @@
-import { WIDGET_ID } from "../config/widgetId.ts";
+import { WIDGET_ID } from "../config/Config.ts";
 import type { PreviewPropsForWidget } from "../../../api/types/ssr.js";
 
 export function WidgetComponent({ data, label }: PreviewPropsForWidget) {
