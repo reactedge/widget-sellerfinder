@@ -1,0 +1,26 @@
+# @reactedge/sellerfinder
+
+Install with `pnpm add -E @reactedge/sellerfinder` in a React 19 Next.js app using
+the ReactEdge adapter. The app supplies React and React DOM. The adapter
+calls the named `Widget` export. Keep the store manifest and runtime settings
+outside the package.
+
+Styles are embedded in the shadow root. This client entry requires the
+`googleMaps.apiKey` runtime integration. The platform workspace supplies @react-google-maps/api at build time.
+
+For an existing store with a direct index.js entry, run this ESM preparation
+step from the frontend before Next.js starts. Use a staging store first.
+
+```js
+import { copyFile, mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+const resolve = createRequire(import.meta.url).resolve;
+const store = process.env.STORE_NAME;
+if (!store || !/^[a-zA-Z0-9_-]+$/.test(store)) throw new Error("Set STORE_NAME");
+const dir = `../reactedge/${store}/release/source/sellerfinder`;
+await mkdir(dir, { recursive: true });
+await copyFile(resolve("@reactedge/sellerfinder"), dir + "/index.js");
+```
+
+From `widgets/sellerfinder` in the platform checkout, run `npm run test:package`
+and `npm pack ./dist/npm` to build a local tarball.
