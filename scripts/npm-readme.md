@@ -24,3 +24,7 @@ await copyFile(resolve("@reactedge/sellerfinder"), dir + "/index.js");
 
 From `widgets/sellerfinder` in the platform checkout, run `npm run test:package`
 and `npm pack ./dist/npm` to build a local tarball.
+
+## Server rendering
+
+Import `WidgetComponent` from `@reactedge/sellerfinder/ssr` for initial HTML. See `ssr.d.ts` for props. This entry does not mount a React root or load external services. Pass the directory data and accessible label. The preview needs no Maps key.

@@ -22,14 +22,27 @@ if (
   throw new Error("Seller Finder package assets do not match the release manifest");
 }
 
+// Keep the preview independent of the client entry and browser integrations.
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    outDir: out,
+    emptyOutDir: false,
+    lib: { entry: "api/ssr.tsx", formats: ["es"], fileName: () => "ssr.js" },
+    rollupOptions: { external: ["react", "react/jsx-runtime"] },
+  },
+});
+await copyFile("api/ssr.d.ts", out + "/ssr.d.ts");
+
 const metadata = {
   name: "@reactedge/sellerfinder",
   version: pkg.version,
   description: "ReactEdge Seller Finder for the Next.js adapter",
   repository: { type: "git", url: "git+https://github.com/reactedge/widget-sellerfinder.git" },
   type: "module",
-  files: ["index.js"],
-  exports: { ".": "./index.js" },
+  files: ["ssr.js", "ssr.d.ts", "index.js"],
+  exports: { "./ssr": { types: "./ssr.d.ts", default: "./ssr.js" }, ".": "./index.js" },
   publishConfig: { access: "public" },
   peerDependencies: pkg.peerDependencies,
 };
