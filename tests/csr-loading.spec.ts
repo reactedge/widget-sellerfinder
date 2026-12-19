@@ -1,6 +1,6 @@
 import {expect, test} from "@playwright/test";
 
-test("Seller Finder replaces the server loading message when Google Maps is already available", async ({page}) => {
+test("Seller Finder clears the loading message when the map is ready", async ({page}) => {
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: {integrations: {googleMaps: {apiKey: "test-only"}}},
     }));
