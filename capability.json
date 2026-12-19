@@ -1,7 +1,26 @@
 {
   "id": "sellerfinder",
   "widget": "sellerfinder",
-  "description": "",
+  "description": "Finds sellers, tutors and traders on a map with optional result cards and filters.",
+  "useCases": [
+    "Seller Finder replaces the server loading message when Google Maps is already available",
+    "Seller map pins announce seller names and use numbered labels for blank names",
+    "Tutor cards start collapsed and can be expanded and collapsed",
+    "Seller cards are visible beside the seller search",
+    "Expanding the tutor list moves the map up and preserves the postcode and radius on return",
+    "Tutor postcode search keeps the map and form available after location denial and no matches",
+    "An empty tutor search shows a zero count and a distance message",
+    "A single tutor result uses the singular label",
+    "The Café tutor theme customises map colours and markers",
+    "The default seller map keeps the standard map style and markers",
+    "The Café map theme sets the seller pin colour",
+    "The tutor map loading indicator remains visible until Google Maps loads",
+    "The tradesman map uses orange pins",
+    "Visitors can filter traders by speciality alone or within a postcode radius",
+    "Expanded speciality filters narrow both trader map pins and cards within search results",
+    "Hiding trader listings leaves the map and search available without cards or a list toggle",
+    "Seller Finder publishes and replays search results even when its listing is hidden"
+  ],
   "signals": {
     "consumes": [],
     "emits": []

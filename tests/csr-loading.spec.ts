@@ -1,6 +1,6 @@
 import {expect, test} from "@playwright/test";
 
-test("CSR retires the server placeholder and uses an already loaded map", async ({page}) => {
+test("Seller Finder replaces the server loading message when Google Maps is already available", async ({page}) => {
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: {integrations: {googleMaps: {apiKey: "test-only"}}},
     }));

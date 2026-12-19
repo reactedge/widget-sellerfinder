@@ -39,7 +39,7 @@ async function openWidget(page: Page, contract: typeof tutors | typeof sellers |
     return page.locator("sellerfinder-widget");
 }
 
-test("map buttons announce seller names and handle whitespace-only names", async ({page}) => {
+test("Seller map pins announce seller names and use numbered labels for blank names", async ({page}) => {
     const [first, second] = sellers.data.sellers;
     const data = {...sellers.data, sellers: [first!, {...second!, name: "   "}]};
     const widget = await openWidget(page, {...sellers, data});
@@ -50,7 +50,7 @@ test("map buttons announce seller names and handle whitespace-only names", async
 
 for (const contract of [tutors, sellers]) {
     const isTutorList = contract === tutors;
-    test(isTutorList ? "tutor cards start collapsed and toggle" : "seller cards stay visible", async ({ page }) => {
+    test(isTutorList ? "Tutor cards start collapsed and can be expanded and collapsed" : "Seller cards are visible beside the seller search", async ({ page }) => {
         const widget = await openWidget(page, contract);
         const label = isTutorList ? "Tutors" : "sellers";
         await expect(widget.locator(".sellerMap__title")).toHaveText(`${contract.data.sellers.length} ${label} found`);
@@ -72,7 +72,7 @@ for (const contract of [tutors, sellers]) {
     });
 }
 
-test("expanding tutors moves the map up and preserves the hidden search form", async ({page}) => {
+test("Expanding the tutor list moves the map up and preserves the postcode and radius on return", async ({page}) => {
     const widget = await openWidget(page, tutors);
     const form = widget.locator(".sellerSearchForm");
     const postcode = form.getByRole("textbox");
@@ -82,7 +82,7 @@ test("expanding tutors moves the map up and preserves the hidden search form", a
     await expect(map).toBeVisible();
     await postcode.fill("SW1A 1AA");
     const [radius] = await distance.selectOption({index: 1});
-    const bounds = () => map.evaluate(el => ({top: el.offsetTop, height: el.offsetHeight}));
+    const bounds = () => map.evaluate((el: HTMLElement) => ({top: el.offsetTop, height: el.offsetHeight}));
     const initial = await bounds();
 
     await toggle.click();
@@ -98,7 +98,7 @@ test("expanding tutors moves the map up and preserves the hidden search form", a
     expect(await bounds()).toEqual(initial);
 });
 
-test("postcode search keeps the form and map available after denial and no matches", async ({page}) => {
+test("Tutor postcode search keeps the map and form available after location denial and no matches", async ({page}) => {
     const widget = await openWidget(page, tutors);
     const title = widget.locator(".sellerMap__title");
     await expect(title).toBeVisible();
@@ -135,7 +135,7 @@ test("postcode search keeps the form and map available after denial and no match
 });
 
 for (const count of [0, 1]) {
-    test(`tutor wording with ${count} results`, async ({ page }) => {
+    test(count ? "A single tutor result uses the singular label" : "An empty tutor search shows a zero count and a distance message", async ({ page }) => {
         const data = { ...tutors.data, sellers: tutors.data.sellers.slice(0, count) };
         const widget = await openWidget(page, { ...tutors, data });
         await expect(widget.locator(".sellerMap__title")).toHaveText(count ? "1 Tutor found" : "0 Tutors found");
@@ -146,7 +146,7 @@ for (const count of [0, 1]) {
     });
 }
 
-test("the Café contract styles the base map and markers", async ({page}) => {
+test("The Café tutor theme customises map colours and markers", async ({page}) => {
     await openWidget(page, tutors);
     const body = page.locator("body");
     await expect(body).toHaveAttribute("data-icon", /^data:image\/svg/);
@@ -158,19 +158,19 @@ test("the Café contract styles the base map and markers", async ({page}) => {
     await expect(page.locator(".sellerMap__title")).toHaveCSS("color", "rgb(35, 63, 120)");
 });
 
-test("the default seller contract keeps the standard map and markers", async ({page}) => {
+test("The default seller map keeps the standard map style and markers", async ({page}) => {
     await openWidget(page, sellers);
     await expect(page.locator("body")).toHaveAttribute("data-icon", "default");
     await expect(page.locator("body")).toHaveAttribute("data-map", "{}");
 });
 
-test("the selected map theme supplies the pin color", async ({page}) => {
+test("The Café map theme sets the seller pin colour", async ({page}) => {
     const data = {...sellers.data, mapTheme: "cafe"};
     await openWidget(page, {...sellers, data});
     await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%238B304A%22/);
 });
 
-test("the tutor loading indicator stays visible until Google Maps loads", async ({page}) => {
+test("The tutor map loading indicator remains visible until Google Maps loads", async ({page}) => {
     let releaseMaps!: () => void;
     const mapsReady = new Promise<void>(resolve => { releaseMaps = resolve; });
     const widget = await openWidget(page, tutors, mapsReady);
@@ -181,12 +181,12 @@ test("the tutor loading indicator stays visible until Google Maps loads", async 
     await expect(loading).toHaveCount(0);
 });
 
-test("the tradesman map uses orange pins", async ({page}) => {
+test("The tradesman map uses orange pins", async ({page}) => {
     await openWidget(page, traders);
     await expect(page.locator("body")).toHaveAttribute("data-icon", /fill%3D%22%23FF782D%22/);
 });
 
-test("traders can be filtered by speciality alone or within a postcode radius", async ({page}) => {
+test("Visitors can filter traders by speciality alone or within a postcode radius", async ({page}) => {
     expect(traders.data.sellers.every(seller => seller.name.startsWith("Demo "))).toBe(true);
     const widget = await openWidget(page, traders);
     await expect(widget.locator("[data-seller-card]")).toHaveCount(traders.data.sellers.length);
@@ -225,7 +225,7 @@ test("traders can be filtered by speciality alone or within a postcode radius", 
     await expect(cards).toHaveCount(traders.data.sellers.length);
 });
 
-test("expanded speciality buttons filter the map and cards within the search results", async ({page}) => {
+test("Expanded speciality filters narrow both trader map pins and cards within search results", async ({page}) => {
     await page.setViewportSize({width: 375, height: 800});
     const widget = await openWidget(page, traders);
     const summary = widget.locator("summary");
@@ -263,7 +263,7 @@ test("expanded speciality buttons filter the map and cards within the search res
     await expect(group.getByRole("button", {name: "Battery storage"})).toBeVisible();
 });
 
-test("hiding the listing keeps the trader map and search without cards or a toggle", async ({page}) => {
+test("Hiding trader listings leaves the map and search available without cards or a list toggle", async ({page}) => {
     const data = {...traders.data, showListing: false};
     const widget = await openWidget(page, {...traders, data});
     await expect(widget.locator(".sellerMap__title")).toHaveText(`${data.sellers.length} demo traders found`);
@@ -271,7 +271,7 @@ test("hiding the listing keeps the trader map and search without cards or a togg
     await expect(widget.locator("summary, .sellerListing, [data-seller-card]")).toHaveCount(0);
 });
 
-test("searches publish and replay results even when the built-in listing is hidden", async ({page}) => {
+test("Seller Finder publishes and replays search results even when its listing is hidden", async ({page}) => {
     const data = {...traders.data, showListing: false};
     const widget = await openWidget(page, {...traders, data});
     const speciality = widget.getByRole("combobox", {name: "Business speciality"});
