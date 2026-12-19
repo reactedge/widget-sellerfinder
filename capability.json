@@ -1,26 +1,35 @@
 {
   "id": "sellerfinder",
   "widget": "sellerfinder",
-  "description": "Finds sellers on a map with optional result listings, search and speciality filters.",
+  "description": "Help visitors find sellers and service providers on an interactive Google Map using postcode, search radius and speciality filters, with optional result cards and Seller Listing integration.",
   "useCases": [
-    "Seller Finder clears the loading message when the map is ready",
-    "Seller map pins announce seller names and use numbered labels for blank names",
-    "Visitors can expand and collapse a seller list configured to start closed",
-    "The seller list is visible alongside search when configured to start open",
-    "Returning from the seller list restores the entered postcode and search radius",
-    "Visitors can retry a seller postcode search after a failed lookup or no matches",
-    "Empty seller searches show a zero count and a message about the selected distance",
-    "A single seller result uses the configured singular label",
-    "The seller map identifies every matching seller by name",
-    "The seller map indicates when it is loading and clears the indicator once ready",
-    "Visitors can filter sellers by speciality alone or within a postcode radius",
-    "Speciality filters narrow both seller map pins and listings within search results",
-    "Hiding seller listings keeps the map and search available without a list toggle",
-    "Seller Finder publishes and replays search results even when its listing is hidden"
+    "Display the sellers defined in the contract at their geographical locations on Google Maps.",
+    "Apply the initial map centre and zoom level defined in the contract.",
+    "Apply the map theme defined in the contract or use the default theme when unspecified.",
+    "Allow visitors to search for sellers by postcode within the country defined in the contract.",
+    "Allow visitors to select a search radius using the distance units associated with the configured country.",
+    "Display sellers within the selected radius and order the results by proximity to the searched postcode.",
+    "Allow visitors to search by speciality without entering a postcode.",
+    "Allow visitors to combine a speciality search with a postcode and search radius.",
+    "Allow visitors to filter sellers by their primary category or additional specialities.",
+    "Update the map markers to reflect the matching sellers.",
+    "Display seller cards when the listing is enabled or when the preference is unspecified in the contract.",
+    "Display the seller listing in a collapsible section when collapsedListingLabel is provided in the contract, using its value as the toggle label.",
+    "Display the seller listing permanently expanded when collapsedListingLabel is omitted from the contract and the listing is enabled.",
+    "Keep the map and search controls available without seller cards when the listing is disabled in the contract.",
+    "Display each seller's name, category, description, rating and distance when available and the seller listing is visible.",
+    "Allow visitors to visit a seller's website when the seller listing is visible and a website URL is provided.",
+    "Inform visitors when no sellers match their search criteria.",
+    "Publish search results to the Seller Listing widget or other listening components, even when the internal listing is disabled.",
+    "Supply the latest available search results when requested by the Seller Listing widget or another component."
   ],
   "signals": {
-    "consumes": [],
-    "emits": []
+    "consumes": [
+      "reactedge:request-seller-results"
+    ],
+    "emits": [
+      "reactedge:seller-results"
+    ]
   },
   "runtime": {
     "rendering": [
