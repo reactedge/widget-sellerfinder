@@ -1,16 +1,13 @@
+import type { SellerSummary } from "../../api/types/ssr.js";
+
 /* -------------------- */
 /* Widget Contract      */
 /* -------------------- */
 
-export interface Seller {
-    readonly id: string;
-    readonly name: string;
-    readonly category: string;
+export interface Seller extends Readonly<SellerSummary> {
     readonly categories?: readonly string[] | undefined;
     readonly lat: number;
     readonly lng: number;
-    readonly description: string;
-    readonly website?: string | undefined;
     readonly rating?: number | undefined;
     readonly hours?: string;
 }
