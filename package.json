@@ -1,8 +1,7 @@
 {
   "name": "widget-sellerfinder",
   "private": true,
-  "version": "0.0.11",
-  "description": "ReactEdge Seller Finder widget",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +10,7 @@
     "analyze": "ANALYZE=true vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "build:package": "node ../../packages/widget-build/shared-resources/widget-preset/packageWidget.mjs",
+    "build:package": "node scripts/build-package.mjs",
     "test:package": "npm run build:package && node scripts/test-package.mjs"
   },
   "dependencies": {
