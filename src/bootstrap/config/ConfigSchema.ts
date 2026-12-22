@@ -35,7 +35,7 @@ export const WidgetConfigSchema = z.object({
 
     translations: z.record(z.string(), z.string()).optional(),
     integration: z.object({
-        requires: z.array(z.enum(["googleMaps"]))
+        requires: z.array(z.literal("googleMaps")).length(1)
     }).strict()
 }).strict();
 

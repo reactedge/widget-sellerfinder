@@ -1,3 +1,4 @@
+import type {ResolvedWidgetConfig} from "../bootstrap/config/Config.ts";
 import type { SellerSummary } from "../../api/types/ssr.js";
 
 /* -------------------- */
@@ -64,11 +65,7 @@ export type TranslationsConfig = Record<string, string> | undefined;
 /* Resolved Config      */
 /* -------------------- */
 
-export interface ResolvedSellerFinderConfig {
-    readonly data: SellerFinderDataConfig;
-    readonly integrations: ReactEdgeRuntimeIntegrations;
-    readonly translations: TranslationsConfig
-}
+export type ResolvedSellerFinderConfig = ResolvedWidgetConfig;
 
 export type DistanceUnit = 'km' | 'mi';
 

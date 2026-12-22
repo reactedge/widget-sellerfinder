@@ -14,4 +14,4 @@ export type Listing = {
 };
 
 export type PreviewPropsForWidget = { data: Listing; label: string };
-export declare function WidgetComponent(props: PreviewPropsForWidget): ReactElement;
+export declare function WidgetComponent(props: PreviewPropsForWidget | { contract: unknown }): ReactElement;

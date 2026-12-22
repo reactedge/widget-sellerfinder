@@ -15,6 +15,7 @@ test("SSR renders the tutor loading status without a browser or Maps runtime", (
 
 test("SSR uses neutral wording by default and escapes translated text", () => {
     assert.match(renderHtml(sellers), /Loading map…/);
+    assert.match(renderHtml({...sellers, translations: {"Map unavailable": "Carte indisponible"}}), /Loading map…/);
     const translations = {"Loading map…": "<b>Loading</b>"};
     assert.match(renderHtml({...sellers, translations}), /&lt;b&gt;Loading&lt;\/b&gt;/);
 });
