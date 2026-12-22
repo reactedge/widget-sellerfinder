@@ -13,5 +13,5 @@ export type Listing = {
   sellers: SellerSummary[];
 };
 
-export type PreviewPropsForWidget = { data: Listing; label: string };
-export declare function WidgetComponent(props: PreviewPropsForWidget | { contract: unknown }): ReactElement;
+export type PreviewPropsForWidget = { data: Listing; label: string } | { contract: unknown };
+export declare function WidgetComponent(props: PreviewPropsForWidget): ReactElement;

@@ -2,7 +2,7 @@ import { WidgetView } from "../view/WidgetView.tsx";
 import { WIDGET_ID } from "../config/Config.ts";
 import type { PreviewPropsForWidget } from "../../../api/types/ssr.js";
 
-export function WidgetComponent(props: PreviewPropsForWidget | { contract: unknown }) {
+export function WidgetComponent(props: PreviewPropsForWidget) {
   if ("contract" in props) return <WidgetView contract={props.contract} />;
 
   const { data, label } = props;
