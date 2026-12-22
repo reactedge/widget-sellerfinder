@@ -1,7 +1,6 @@
 import {Marker} from "@react-google-maps/api";
 import {useState} from "react";
 import type {ResolvedSellerFinderConfig, Seller, SellerWithDistance} from "../../../domain/seller.types.ts";
-import {getUnitLabel} from "../../../domain/sellerSearch.service.ts";
 import {getMapTheme} from "./mapThemes.ts";
 import {SellerInfo} from "./SellerInfo.tsx";
 
@@ -33,7 +32,7 @@ export function SellerMarkers({sellers, config}: Props) {
             {current && (
                 <SellerInfo
                     seller={current as SellerWithDistance}
-                    unitLabel={getUnitLabel(config.data.country)}
+                    countryCode={config.data.country}
                     onClose={() => setSelectedId(null)}
                 />
             )}
