@@ -2,11 +2,11 @@ import {useEffect, useMemo, useState} from "react";
 import {SellerResultsPublisher} from "../Model/SellerResultsPublisher.ts";
 import {MapSearch} from "../Model/MapSearch.ts";
 import {categoriesOf, SellerSearchService} from "../domain/sellerSearch.service.ts";
-import type {ResolvedSellerFinderConfig} from "../domain/seller.types.ts";
+import type {ResolvedSellerFinderConfig, Seller} from "../domain/seller.types.ts";
 
 export function useSellerSearch(config: ResolvedSellerFinderConfig) {
     const mapSearch = useMemo(() => new MapSearch(), []);
-    const [results, setResults] = useState(config.data.sellers);
+    const [results, setResults] = useState<readonly Seller[]>(config.data.sellers);
     const [publisher] = useState(() => new SellerResultsPublisher());
     useEffect(() => publisher.listenForRequests(), [publisher]);
 

@@ -97,3 +97,9 @@ export function getUnitLabel(countryCode: string) {
     const isGb = countryCode.toLowerCase() === 'gb';
     return isGb ? 'miles' : 'km';
 }
+
+export function formatDistance(distanceKm: number, countryCode: string) {
+    const unit = getUnitLabel(countryCode);
+    const distance = unit === 'miles' ? distanceKm * KM_TO_MI : distanceKm;
+    return `${distance.toFixed(1)} ${unit}`;
+}

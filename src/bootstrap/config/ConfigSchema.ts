@@ -28,14 +28,11 @@ export const WidgetConfigSchema = z.object({
         zoom: z.number().int().positive(),
 
         country: z.string().length(2)
-    }).strict().refine(data => !data.showListing || Boolean(data.collapsedListingLabel), {
-        path: ["collapsedListingLabel"],
-        message: "A listing label is required when showListing is true."
-    }),
+    }).strict(),
 
     translations: z.record(z.string(), z.string()).optional(),
     integration: z.object({
-        requires: z.array(z.enum(["googleMaps"]))
+        requires: z.array(z.literal("googleMaps")).length(1)
     }).strict()
 }).strict();
 

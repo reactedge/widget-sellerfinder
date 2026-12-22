@@ -1,15 +1,16 @@
+import {formatDistance} from "../../../domain/sellerSearch.service.ts";
 import { InfoWindow } from "@react-google-maps/api";
 import type {SellerWithDistance} from "../../../domain/seller.types.ts";
 
 interface SellerInfoProps {
     readonly seller: SellerWithDistance;
-    readonly unitLabel: string;
+    readonly countryCode: string;
     readonly onClose: () => void;
 }
 
 export function SellerInfo({
    seller,
-   unitLabel,
+   countryCode,
    onClose,
 }: SellerInfoProps) {
     return (
@@ -30,7 +31,7 @@ export function SellerInfo({
 
                 {typeof seller.distance === "number" && (
                     <p>
-                        {seller.distance.toFixed(1)} {unitLabel} away
+                        {formatDistance(seller.distance, countryCode)} away
                     </p>
                 )}
 

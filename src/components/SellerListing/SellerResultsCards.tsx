@@ -1,5 +1,5 @@
 import type {ResolvedSellerFinderConfig, SellerWithDistance} from "../../domain/seller.types.ts";
-import {getUnitLabel} from "../../domain/sellerSearch.service.ts";
+import {formatDistance} from "../../domain/sellerSearch.service.ts";
 import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 
 interface SellerResultsCardsProps {
@@ -55,7 +55,7 @@ export function SellerResultsCards({ sellers, config }: SellerResultsCardsProps)
 
                         {typeof seller.distance === "number" && Number.isFinite(seller.distance) && (
                             <p className="sellerCard__distance">
-                                Distance: {seller.distance.toFixed(1)} {getUnitLabel(config.data.country)}
+                                Distance: {formatDistance(seller.distance, config.data.country)}
                             </p>
                         )}
                     </div>
