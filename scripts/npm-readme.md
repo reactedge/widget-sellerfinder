@@ -4,9 +4,11 @@ Install with `npm install @reactedge/sellerfinder`. The host supplies React and 
 
 ```tsx
 import { WidgetComponent } from "@reactedge/sellerfinder/ssr";
+
+<WidgetComponent contract={contract} />
 ```
 
-Pass directory data and its accessible label. The preview needs no Maps key. See the exported declarations for the exact props.
+Pass the full public Seller Finder contract, including `integration.requires: ["googleMaps"]`. The preview renders the translated loading status without a Maps key.
 Use the package component for initial HTML and retain the existing client handoff.
 
 ## Existing adapter installations
@@ -36,9 +38,9 @@ await copyFile(resolve("@reactedge/sellerfinder"), dir + "/index.js");
 From `widgets/sellerfinder` in the platform checkout, run `npm run test:package`
 and `npm pack ./dist/npm` to build a local tarball.
 
-## Server rendering
+## Migrating the SSR preview
 
-Import `WidgetComponent` from `@reactedge/sellerfinder/ssr` for initial HTML. See `ssr.d.ts` for props. This entry does not mount a React root or load external services. Pass the directory data and accessible label. The preview needs no Maps key.
+Replace the former `{ data, label }` props with `{ contract }`. The preview no longer renders a static seller list. If the page needs seller cards in its initial HTML, render that listing separately.
 
 ## Typed imports
 
