@@ -1,30 +1,24 @@
-import {SellerMap} from "./SellerListing/Map.tsx";
-import {SellerSearchForm} from "./SellerListing/SellerSearch.tsx";
-import {SellerResultsCards} from "./SellerListing/SellerResultsCards.tsx";
-import {SpecialityButtons} from "./SellerListing/SpecialityButtons.tsx";
-import {useSellerSearch} from "../hooks/useSellerSearch.ts";
-import type {ResolvedSellerFinderConfig, SellerWithDistance} from "../domain/seller.types.ts";
+import {MapLoading} from "./SellerListing/Map/MapLoading.tsx";
+import {DirectoryResults} from "./WidgetSellerFinder/DirectoryResults.tsx";
+import type {ResolvedSellerFinderConfig} from "../domain/seller.types.ts";
+import {useSellerDirectory} from "../hooks/useSellerDirectory.ts";
+import {useTranslationState} from "../state/Translation/useTranslationState.ts";
 
-type Props = {
-    config: ResolvedSellerFinderConfig
-}
-
-export function WidgetSellerFinder({config}: Props) {
-    const {listedSellers, selected, setSelected, currentCenter, handleSearch} = useSellerSearch(config);
-    const {showListing, collapsedListingLabel} = config.data;
-    const cards = <SellerResultsCards sellers={listedSellers as SellerWithDistance[]} config={config} />;
+export function WidgetSellerFinder({config}: {config: ResolvedSellerFinderConfig}) {
+    const {state, retry} = useSellerDirectory(config.integrations.directoryApi.url);
+    const {t} = useTranslationState();
 
     return (
         <>
-            <SellerSearchForm onSearch={handleSearch} config={config} />
-            <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
-            {showListing !== false && (collapsedListingLabel ? (
-                <details className="sellerListing">
-                    <summary>{collapsedListingLabel} ({listedSellers.length})</summary>
-                    <SpecialityButtons sellers={listedSellers} selected={selected} onSelect={setSelected} />
-                    {cards}
-                </details>
-            ) : cards)}
+            {state.status === "loading" && <MapLoading />}
+            {state.status === "error" && (
+                <section role="alert">
+                    <p>{t("The seller directory could not be loaded.")}</p>
+                    <button type="button" className="sellerSearchForm__button" onClick={retry}>{t("Try again")}</button>
+                </section>
+            )}
+            {state.status === "empty" && <p role="status">{t("No sellers are available.")}</p>}
+            {state.status === "ready" && <DirectoryResults sellers={state.sellers} config={config} />}
         </>
     );
 }

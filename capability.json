@@ -3,7 +3,10 @@
   "widget": "sellerfinder",
   "description": "Help visitors find sellers and service providers on an interactive Google Map using postcode, search radius and speciality filters, with optional result cards and Seller Listing integration.",
   "useCases": [
-    "Display the sellers defined in the contract at their geographical locations on Google Maps.",
+    "Display sellers from the directory at their geographical locations on Google Maps.",
+    "Show a loading status while waiting for the seller directory.",
+    "Inform visitors when the directory has no sellers.",
+    "Allow visitors to retry when the seller directory cannot be loaded.",
     "Apply the initial map centre and zoom level defined in the contract.",
     "Apply the map theme defined in the contract or use the default theme when unspecified.",
     "Allow visitors to search for sellers by postcode within the country defined in the contract.",

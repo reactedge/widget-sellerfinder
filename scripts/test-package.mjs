@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { checkNpmPackage } from "../../../packages/widget-build/shared-resources/widget-preset/testNpmPackage.mjs";
@@ -8,6 +9,8 @@ import sellers from "../public/default.json" with {type: "json"};
 
 checkNpmPackage({ css: false });
 assert.equal(typeof Widget, "function");
+assert.match(readFileSync("dist/npm/index.js", "utf8"), /directoryApi/);
+assert.match(readFileSync("dist/npm/README.md", "utf8"), /runtime\.integrations\.directoryApi\.url/);
 
 assert.throws(() => renderToStaticMarkup(createElement(Preview, {
   data: {collapsedListingLabel: "Results", sellers: []},

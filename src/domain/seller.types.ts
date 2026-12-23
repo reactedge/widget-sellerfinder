@@ -16,47 +16,18 @@ export interface Seller extends Readonly<SellerSummary> {
 export type SellerWithDistance = Seller & { distance: number | null };
 
 
-export interface SellerFinderWidgetConfig {
-    readonly data: SellerFinderDataConfig;
-    readonly integration?: {
-        readonly requires?: readonly GoogleMapsIntegrationName[];
-    };
-    readonly translations?: TranslationsConfig
-}
-
 export const mapThemeTypes = ["cafe", "tradesman", "artist"] as const;
 export type MapThemeType = typeof mapThemeTypes[number];
 
-export interface SellerFinderDataConfig {
-    readonly mapTheme?: MapThemeType | undefined;
-    readonly showListing?: boolean | undefined;
-    readonly collapsedListingLabel?: string | undefined;
+export interface SellerDataset {
     readonly sellers: readonly Seller[];
     readonly defaultCenter: LatLng;
-    readonly zoom: number;
-    readonly country: string
 }
 
 export type LatLng = {
     readonly lat: number;
     readonly lng: number;
 };
-
-export type GoogleMapsIntegrationName = 'googleMaps';
-
-/* -------------------- */
-/* Runtime              */
-/* -------------------- */
-
-export interface ReactEdgeRuntimeConfig {
-    readonly integrations: ReactEdgeRuntimeIntegrations;
-}
-
-export interface ReactEdgeRuntimeIntegrations {
-    readonly googleMaps?: {
-        readonly apiKey: string;
-    };
-}
 
 export type TranslationsConfig = Record<string, string> | undefined;
 

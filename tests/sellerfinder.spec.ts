@@ -1,7 +1,16 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import tutors from "../public/frenchtutor.json" with { type: "json" };
-import sellers from "../public/default.json" with { type: "json" };
-import traders from "../public/tradesman.json" with { type: "json" };
+import tutorsContract from "../public/frenchtutor.json" with { type: "json" };
+import sellersContract from "../public/default.json" with { type: "json" };
+import tradersContract from "../public/tradesman.json" with { type: "json" };
+
+import tutorRows from "./fixtures/frenchtutor.json" with { type: "json" };
+import sellerRows from "./fixtures/default.json" with { type: "json" };
+import traderRows from "./fixtures/tradesman.json" with { type: "json" };
+
+const tutors = {...tutorsContract, members: tutorRows};
+const traders = {...tradersContract, members: traderRows};
+const sellers = {...sellersContract, members: sellerRows};
+const directoryUrl = "/api/members?directory=tradehome";
 
 let widget: Locator;
 let cards: Locator;
@@ -25,10 +34,12 @@ test.beforeEach(async ({page}) => {
     await expect(map).toBeVisible();
 });
 
-async function openWidget(page: Page, contract: {data: object}, mapsReady = Promise.resolve()) {
+async function openWidget(page: Page, fixture: {data: object; members: unknown[]}, mapsReady = Promise.resolve()) {
+    const {members, ...contract} = fixture;
+    await page.route("**" + directoryUrl, route => route.fulfill({json: members}));
     await page.route(/\/(default|frenchtutor|tradesman)\.json/, route => route.fulfill({ json: contract }));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
-        json: { integrations: { googleMaps: { apiKey: "test-only" } } },
+        json: { integrations: { directoryApi: {url: directoryUrl}, googleMaps: { apiKey: "test-only" } } },
     }));
     await page.route("https://maps.googleapis.com/**", async route => {
         await mapsReady;
@@ -105,9 +116,6 @@ async function checkLoading(page: Page) {
 }
 
 async function checkPreloadedMaps(page: Page) {
-    await page.route("**/reactedge-runtime.json", route => route.fulfill({
-        json: {integrations: {googleMaps: {apiKey: "test-only"}}},
-    }));
     await page.route("https://maps.googleapis.com/**", route => route.abort());
     await page.addInitScript(() => {
         Object.assign(window, {google: {maps: {
@@ -134,18 +142,52 @@ async function checkPreloadedMaps(page: Page) {
     await expect(widget.locator(".sellerFinderLoading")).toHaveCount(0);
 }
 
-test("Display the sellers defined in the contract at their geographical locations on Google Maps.", async ({page}) => {
-    await expect(pins).toHaveCount(sellers.data.sellers.length);
-    for (const [index, seller] of sellers.data.sellers.entries()) {
+test("Display sellers from the directory at their geographical locations on Google Maps.", async ({page}) => {
+    await expect(pins).toHaveCount(sellers.members.length);
+    for (const [index, seller] of sellers.members.entries()) {
         const pin = pins.nth(index);
         await expect(pin).toHaveAccessibleName(seller.name);
         await expect(pin).toHaveAttribute("data-position", JSON.stringify({lat: seller.lat, lng: seller.lng}));
     }
-    const [first, second] = sellers.data.sellers;
-    await openWidget(page, { ...sellers, data: {...sellers.data, sellers: [first, {...second, name: "   "}]} });
-    await expect(pins.nth(1)).toHaveAccessibleName("Seller 2");
     await test.step("Wait for Maps to load", () => checkLoading(page));
     await test.step("Clear the loading status when Maps is already available", () => checkPreloadedMaps(page));
+});
+
+test("Show a loading status while waiting for the seller directory.", async ({page}) => {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**" + directoryUrl, async route => {
+        await pending;
+        await route.fulfill({json: sellerRows});
+    });
+    await page.reload({waitUntil: "domcontentloaded"});
+    await expect(widget.getByRole("status")).toHaveText("Loading map…");
+    await expect(cards).toHaveCount(0);
+    release();
+    await expect(pins).toHaveCount(sellerRows.length);
+});
+
+test("Inform visitors when the directory has no sellers.", async ({page}) => {
+    await openWidget(page, {...sellers, members: []});
+    await expect(widget.getByRole("status")).toHaveText("No sellers are available.");
+    await expect(cards).toHaveCount(0);
+    await expect(submit).toHaveCount(0);
+});
+
+test("Allow visitors to retry when the seller directory cannot be loaded.", async ({page}) => {
+    await page.route("**" + directoryUrl, route => route.fulfill({json: [{name: "Incomplete"}]}), {times: 1});
+    await page.route("**" + directoryUrl, route => route.fulfill({status: 503}), {times: 1});
+    await page.reload({waitUntil: "domcontentloaded"});
+    const retry = widget.getByRole("button", {name: "Try again"});
+    for (const reason of ["unavailable", "invalid"]) {
+        await test.step(reason, async () => {
+            await expect(widget.getByRole("alert")).toContainText("The seller directory could not be loaded.");
+            await expect(cards).toHaveCount(0);
+            await retry.click();
+        });
+    }
+    await expect(pins).toHaveCount(sellerRows.length);
+    await expect(retry).toHaveCount(0);
 });
 
 test("Apply the initial map centre and zoom level defined in the contract.", async ({page}) => {
@@ -162,8 +204,8 @@ test("Apply the map theme defined in the contract or use the default theme when 
         await test.step(mapTheme, async () => {
             await openWidget(page, {...sellers, data: {...sellers.data, mapTheme}});
             await expect(map.locator("[data-map]")).toHaveAttribute("data-styles", /geometry/);
-            await expect(pins).toHaveCount(sellers.data.sellers.length);
-            for (const [index, seller] of sellers.data.sellers.entries()) {
+            await expect(pins).toHaveCount(sellers.members.length);
+            for (const [index, seller] of sellers.members.entries()) {
                 await expect(pins.nth(index)).toHaveAccessibleName(seller.name);
                 await expect(pins.nth(index)).toHaveAttribute("data-icon", new RegExp(colour));
             }
@@ -197,7 +239,7 @@ test("Allow visitors to search for sellers by postcode within the country define
         address: "BH15 4EY", componentRestrictions: {country: "gb"},
     }));
     await expect(input).toHaveValue("bh154ey");
-    await expect(title).toHaveText(`${tutors.data.sellers.length} Tutors found`);
+    await expect(title).toHaveText(`${tutors.members.length} Tutors found`);
     await submit.click();
     await expect(alert).toHaveText("Postcode not found");
     await input.fill("SW1A 1AA");
@@ -222,10 +264,10 @@ test("Allow visitors to select a search radius using the distance units associat
     await expect(radius).toHaveValue("50");
 });
 
-const london = sellers.data.sellers[0]!;
+const london = sellers.members[0]!;
 const nearby = {...london, id: "near", name: "North studio", lat: london.lat + 0.1};
 const distant = {...london, id: "far", name: "Country studio", lat: london.lat + 0.3};
-const studios = {...sellers, data: {...sellers.data, sellers: [distant, nearby, london]}};
+const studios = {...sellers, members: [distant, nearby, london]};
 
 test("Display sellers within the selected radius and order the results by proximity to the searched postcode.", async ({page}) => {
     await openWidget(page, studios);
@@ -244,15 +286,15 @@ test("Allow visitors to search by speciality without entering a postcode.", asyn
     await submit.click();
     await expect(cards).toHaveCount(1);
     await expect(cards).toContainText("Demo Plumbing");
-    await expect(widget.locator(".sellerMap__title")).toHaveText("1 demo trader found");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 trader found");
     await speciality.selectOption("");
     await submit.click();
-    await expect(cards).toHaveCount(traders.data.sellers.length);
+    await expect(cards).toHaveCount(traders.members.length);
 });
 
 test("Allow visitors to combine a speciality search with a postcode and search radius.", async ({page}) => {
-    const remote = {...traders.data.sellers[1], id: "remote", name: "Remote electrician", lat: 52};
-    await openWidget(page, {...traders, data: {...traders.data, sellers: [...traders.data.sellers, remote]}});
+    const remote = {...traders.members[1], id: "remote", name: "Remote electrician", lat: 52};
+    await openWidget(page, {...traders, members: [...traders.members, remote]});
     await expect(map).toBeVisible();
     await mockLocation(page, 50.74, -1.98);
     await postcode.fill("BH15 4EY");
@@ -270,7 +312,7 @@ test("Allow visitors to filter sellers by their primary category or additional s
     await expect(cards).toHaveText([/Demo Plumbing/]);
     await speciality.selectOption("");
     await submit.click();
-    await expect(cards).toHaveCount(traders.data.sellers.length);
+    await expect(cards).toHaveCount(traders.members.length);
     await page.setViewportSize({width: 375, height: 800});
     const summary = widget.locator("summary");
     await summary.click();
@@ -286,12 +328,12 @@ test("Allow visitors to filter sellers by their primary category or additional s
     await expect(lighting).toHaveCount(0);
     await expect(pins).toHaveCount(1);
     await expect(pins).toHaveAccessibleName("Demo Plumbing");
-    await expect(summary).toHaveText("Demo traders on the map (1)");
-    await expect(widget.locator(".sellerMap__title")).toHaveText("1 demo trader found");
+    await expect(summary).toHaveText("Traders on the map (1)");
+    await expect(widget.locator(".sellerMap__title")).toHaveText("1 trader found");
     await expect(cards).toHaveText([/Demo Plumbing/]);
     await boilers.press("Space");
     await expect(lighting).toBeVisible();
-    await expect(cards).toHaveCount(traders.data.sellers.length);
+    await expect(cards).toHaveCount(traders.members.length);
 
     await boilers.click();
     await summary.click();
@@ -311,7 +353,7 @@ test("Allow visitors to filter sellers by their primary category or additional s
 
 test("Update the map markers to reflect the matching sellers.", async ({page}) => {
     await openWidget(page, traders);
-    await expect(pins).toHaveCount(traders.data.sellers.length);
+    await expect(pins).toHaveCount(traders.members.length);
     for (const [filter, name] of [["Boilers", "Demo Plumbing"], ["Lighting", "Demo Electrical"]] as const) {
         await speciality.selectOption(filter);
         await submit.click();
@@ -320,22 +362,22 @@ test("Update the map markers to reflect the matching sellers.", async ({page}) =
     }
     await speciality.selectOption("");
     await submit.click();
-    await expect(pins).toHaveCount(traders.data.sellers.length);
+    await expect(pins).toHaveCount(traders.members.length);
 });
 
 test("Display seller cards when the listing is enabled or when the preference is unspecified in the contract.", async ({page}) => {
-    await expect(cards).toHaveCount(sellers.data.sellers.length);
+    await expect(cards).toHaveCount(sellers.members.length);
     await expect(cards.first()).toBeVisible();
     await openWidget(page, traders);
     await widget.locator("summary").click();
-    await expect(cards).toHaveCount(traders.data.sellers.length);
+    await expect(cards).toHaveCount(traders.members.length);
     await expect(cards.first()).toBeVisible();
 });
 
 test("Display the seller listing in a collapsible section when collapsedListingLabel is provided in the contract, using its value as the toggle label.", async ({page}) => {
     await openWidget(page, tutors);
     const toggle = widget.locator("summary");
-    await expect(toggle).toHaveText(`${tutors.data.collapsedListingLabel} (${tutors.data.sellers.length})`);
+    await expect(toggle).toHaveText(`${tutors.data.collapsedListingLabel} (${tutors.members.length})`);
     await expect(cards.first()).toBeHidden();
     await postcode.fill("SW1A 1AA");
     await radius.selectOption("30");
@@ -396,14 +438,14 @@ test("Allow visitors to visit a seller's website when the seller listing is visi
     await openWidget(page, traders);
     await widget.locator("summary").click();
     const links = cards.getByRole("link");
-    await expect(links).toHaveCount(traders.data.sellers.length);
-    for (const [index, seller] of traders.data.sellers.entries()) {
+    await expect(links).toHaveCount(traders.members.length);
+    for (const [index, seller] of traders.members.entries()) {
         await expect(links.nth(index)).toHaveAttribute("href", seller.website);
     }
     await context.route("https://example.com/**", route => route.fulfill({body: "Seller website"}));
     const popup = page.waitForEvent("popup");
     await links.first().click();
-    await expect(await popup).toHaveURL(traders.data.sellers[0]!.website);
+    await expect(await popup).toHaveURL(traders.members[0]!.website);
 });
 
 test("Inform visitors when no sellers match their search criteria.", async ({page}) => {

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "demo-trader-01",
+    "website": "https://example.com/#demo-trader-01",
+    "name": "Demo Plumbing",
+    "category": "Plumbers",
+    "lat": 50.72,
+    "lng": -1.92,
+    "description": "Example service for fitting bathrooms and replacing boilers.",
+    "categories": [
+      "Bathrooms",
+      "Kitchens",
+      "Boilers",
+      "Central heating"
+    ]
+  },
+  {
+    "id": "demo-trader-02",
+    "website": "https://example.com/#demo-trader-02",
+    "name": "Demo Electrical",
+    "category": "Electricians",
+    "lat": 50.77,
+    "lng": -1.9,
+    "description": "Example service for adding sockets and upgrading home lighting.",
+    "categories": [
+      "Rewiring",
+      "Sockets",
+      "Lighting",
+      "Electrical fault finding"
+    ]
+  },
+  {
+    "id": "demo-trader-03",
+    "website": "https://example.com/#demo-trader-03",
+    "name": "Demo Solar",
+    "category": "Electricians",
+    "lat": 50.75,
+    "lng": -1.96,
+    "description": "Example service for fitting rooftop panels and home batteries.",
+    "categories": [
+      "Solar panels",
+      "Battery storage"
+    ]
+  },
+  {
+    "id": "demo-trader-04",
+    "website": "https://example.com/#demo-trader-04",
+    "name": "Demo Carpentry",
+    "category": "Carpenters",
+    "lat": 50.76,
+    "lng": -2.02,
+    "description": "Example service for building timber sheds and custom shelving.",
+    "categories": [
+      "Outbuildings",
+      "Carpentry",
+      "Woodwork"
+    ]
+  },
+  {
+    "id": "demo-trader-05",
+    "website": "https://example.com/#demo-trader-05",
+    "name": "Demo Roofing",
+    "category": "Roofers",
+    "lat": 50.73,
+    "lng": -1.88,
+    "description": "Example service for replacing damaged tiles and repairing roofs.",
+    "categories": [
+      "Pitched roofs",
+      "Slating",
+      "Tiling",
+      "Leadwork"
+    ]
+  },
+  {
+    "id": "demo-trader-06",
+    "website": "https://example.com/#demo-trader-06",
+    "name": "Demo Decorating",
+    "category": "Decorators",
+    "lat": 50.78,
+    "lng": -1.99,
+    "description": "Example service for preparing walls and painting interiors.",
+    "categories": [
+      "Painting",
+      "Spray finishes",
+      "Dustless sanding"
+    ]
+  },
+  {
+    "id": "demo-trader-07",
+    "website": "https://example.com/#demo-trader-07",
+    "name": "Demo Landscaping",
+    "category": "Landscapers",
+    "lat": 50.74,
+    "lng": -2.03,
+    "description": "Example service for redesigning gardens and laying paths.",
+    "categories": [
+      "Garden design",
+      "Patios",
+      "Paving",
+      "Fencing",
+      "Decking"
+    ]
+  }
+]
