@@ -1,6 +1,14 @@
 # @reactedge/sellerfinder
 
-Install with `npm install @reactedge/sellerfinder`. The host supplies React and React DOM.
+Seller Finder loads sellers from the directory API in the browser. Set
+`runtime.integrations.directoryApi.url` to the public members endpoint and
+`runtime.integrations.googleMaps.apiKey` to your browser Maps key.
+See the [runtime example](#migrating-sellers-to-the-directory-api).
+
+The published 2.0.0 package uses embedded sellers. These instructions apply to the directory API build. The host supplies React and React DOM.
+Install the local tarball with `npm install ./reactedge-sellerfinder-<version>.tgz`, replacing `<version>` with the version printed by `npm pack`.
+
+## Server preview
 
 ```tsx
 import { WidgetComponent } from "@reactedge/sellerfinder/ssr";
@@ -13,7 +21,7 @@ Use the package component for initial HTML and retain the existing client handof
 
 ## Existing adapter installations
 
-Install with `pnpm add -E @reactedge/sellerfinder` in a React 19 Next.js app using
+Use the directory API build in a React 19 Next.js app using
 the ReactEdge adapter. The app supplies React and React DOM. The adapter
 calls the named `Widget` export. Keep the store manifest and runtime settings
 outside the package.

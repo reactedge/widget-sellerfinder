@@ -2,7 +2,7 @@
   "name": "widget-sellerfinder",
   "private": true,
   "version": "1.0.1",
-  "description": "ReactEdge Seller Finder widget",
+  "description": "ReactEdge Seller Finder loads sellers from directoryApi and displays them on Google Maps.",
   "type": "module",
   "scripts": {
     "dev": "vite",
