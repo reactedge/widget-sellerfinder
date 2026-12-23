@@ -59,9 +59,7 @@ The endpoint returns a JSON array with `id`, `name`, `category`, `lat`, `lng`, a
 `categories`, `description`, `website` and `rating`. Searches filter those members locally.
 An empty array shows an empty directory message. A failed request or invalid response offers a retry.
 
-For local development, the Seller Finder Vite server proxies `/api/members` to
-`http://127.0.0.1:8100/members`. Set `MEMBER_API_ORIGIN` before `npm run dev` to change the upstream origin.
-Configure the equivalent proxy on the production host.
+If you use a relative endpoint, configure the proxy on the host serving the widget.
 
 ## Migrating the SSR preview
 
