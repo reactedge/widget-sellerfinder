@@ -13,6 +13,6 @@ export default function WidgetWrapper({contract, runtime}: Props) {
     const config = readWidgetConfig(contract, runtime, activity);
 
     return <TranslationStateProvider translations={config.translations}>
-        <WidgetSellerFinder config={config} />
+        <WidgetSellerFinder key={config.integrations.directoryApi.url} config={config} />
     </TranslationStateProvider>
 };

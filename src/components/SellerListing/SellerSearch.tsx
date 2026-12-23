@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
-import {BASE_RADIUS_KM, type ResolvedSellerFinderConfig} from "../../domain/seller.types";
+import {BASE_RADIUS_KM, type Seller} from "../../domain/seller.types";
 import {getDistanceOptions, getSpecialities} from "../../domain/sellerSearch.service.ts";
 import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 
 interface SearchFormProps {
     readonly onSearch: (postcode: string, radius: number, speciality: string) => Promise<boolean>;
-    readonly config: ResolvedSellerFinderConfig
+    readonly country: string;
+    readonly sellers: readonly Seller[];
 }
 
-export function SellerSearchForm({ onSearch, config }: SearchFormProps) {
-    const specialities = useMemo(() => getSpecialities(config.data.sellers), [config.data.sellers]);
+export function SellerSearchForm({ onSearch, country, sellers }: SearchFormProps) {
+    const specialities = useMemo(() => getSpecialities(sellers), [sellers]);
     const [speciality, setSpeciality] = useState("");
     const [postcode, setPostcode] = useState("");
     const [distance, setDistance] = useState(BASE_RADIUS_KM[0] as number);
@@ -46,7 +47,7 @@ export function SellerSearchForm({ onSearch, config }: SearchFormProps) {
                 onChange={(e) => setDistance(Number(e.target.value))}
                 className="sellerSearchForm__select"
             >
-                {getDistanceOptions(config.data.country).map(option => (
+                {getDistanceOptions(country).map(option => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
             </select>

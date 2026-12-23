@@ -3,7 +3,7 @@ import {
     type DistanceOption,
     type LatLng,
     type Seller,
-    type SellerFinderDataConfig,
+    type SellerDataset,
     type SellerWithDistance
 } from "./seller.types";
 import type { MapSearch } from "../Model/MapSearch";
@@ -26,10 +26,10 @@ export function getSpecialities(sellers: readonly Seller[]): string[] {
 }
 
 export class SellerSearchService {
-    private readonly dataset: SellerFinderDataConfig;
+    private readonly dataset: SellerDataset;
     private readonly mapSearch: MapSearch;
 
-    constructor(dataset: SellerFinderDataConfig, mapSearch: MapSearch) {
+    constructor(dataset: SellerDataset, mapSearch: MapSearch) {
         this.dataset = dataset;
         this.mapSearch = mapSearch;
     }

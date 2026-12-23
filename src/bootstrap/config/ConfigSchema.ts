@@ -6,20 +6,6 @@ export const WidgetConfigSchema = z.object({
         mapTheme: z.enum(mapThemeTypes).optional(),
         showListing: z.boolean().optional(),
         collapsedListingLabel: z.string().trim().min(1).optional(),
-        sellers: z.array(
-            z.object({
-                id: z.string(),
-                name: z.string().min(1),
-                category: z.string(),
-                categories: z.array(z.string().trim().min(1)).optional(),
-                lat: z.number(),
-                lng: z.number(),
-                description: z.string(),
-                website: z.url().optional(),
-                rating: z.number().min(0).max(5).optional()
-            }).strict()
-        ),
-
         defaultCenter: z.object({
             lat: z.number(),
             lng: z.number()
@@ -32,7 +18,8 @@ export const WidgetConfigSchema = z.object({
 
     translations: z.record(z.string(), z.string()).optional(),
     integration: z.object({
-        requires: z.array(z.literal("googleMaps")).length(1)
+        requires: z.array(z.enum(["googleMaps", "directoryApi"])).length(2)
+            .refine(names => new Set(names).size === 2, "Require both googleMaps and directoryApi")
     }).strict()
 }).strict();
 

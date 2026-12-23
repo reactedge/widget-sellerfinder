@@ -8,7 +8,7 @@ import { WidgetComponent } from "@reactedge/sellerfinder/ssr";
 <WidgetComponent contract={contract} />
 ```
 
-Pass the full public Seller Finder contract, including `integration.requires: ["googleMaps"]`. The preview renders the translated loading status without a Maps key.
+Pass the full public Seller Finder contract, including `integration.requires: ["googleMaps", "directoryApi"]`. The preview renders the translated loading status without a Maps key or directory request.
 Use the package component for initial HTML and retain the existing client handoff.
 
 ## Existing adapter installations
@@ -18,8 +18,8 @@ the ReactEdge adapter. The app supplies React and React DOM. The adapter
 calls the named `Widget` export. Keep the store manifest and runtime settings
 outside the package.
 
-Styles are embedded in the shadow root. This client entry requires the
-`googleMaps.apiKey` runtime integration. The platform workspace supplies @react-google-maps/api at build time.
+Styles are embedded in the shadow root. This client entry requires both
+`googleMaps.apiKey` and `directoryApi.url` under `runtime.integrations`. The platform workspace supplies @react-google-maps/api at build time.
 
 For an existing store with a direct index.js entry, run this ESM preparation
 step from the frontend before Next.js starts. Use a staging store first.
@@ -37,6 +37,31 @@ await copyFile(resolve("@reactedge/sellerfinder"), dir + "/index.js");
 
 From `widgets/sellerfinder` in the platform checkout, run `npm run test:package`
 and `npm pack ./dist/npm` to build a local tarball.
+
+## Migrating sellers to the directory API
+
+Remove `data.sellers` from the contract and declare both integrations as shown above.
+Configure the full public GET endpoint for the store in the browser runtime. For example, a store that proxies
+`/api/members` to the Python service's `/members` route can use
+
+```json
+{
+  "integrations": {
+    "googleMaps": {"apiKey": "YOUR_PUBLIC_MAPS_KEY"},
+    "directoryApi": {"url": "/api/members?directory=tradehome"}
+  }
+}
+```
+
+Choose `directory=artmosaic` or `directory=tradehome` for the relevant store. An absolute HTTP(S)
+URL also works when the service allows cross-origin requests. Keep private credentials on the proxy.
+The endpoint returns a JSON array with `id`, `name`, `category`, `lat`, `lng`, and optional
+`categories`, `description`, `website` and `rating`. Searches filter those members locally.
+An empty array shows an empty directory message. A failed request or invalid response offers a retry.
+
+For local development, the Seller Finder Vite server proxies `/api/members` to
+`http://127.0.0.1:8100/members`. Set `MEMBER_API_ORIGIN` before `npm run dev` to change the upstream origin.
+Configure the equivalent proxy on the production host.
 
 ## Migrating the SSR preview
 

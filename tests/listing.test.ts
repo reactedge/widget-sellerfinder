@@ -8,7 +8,7 @@ import {parseConfig} from "../src/bootstrap/config/ConfigSchema.ts";
 test("a visible listing without a toggle label stays expanded in preview and browser configuration", () => {
     const data = {...sellers.data, showListing: true};
     const contract = {...sellers, data};
-    const runtime = {integrations: {googleMaps: {apiKey: "test-key"}}};
+    const runtime = {integrations: {directoryApi: {url: "/members?directory=artmosaic"}, googleMaps: {apiKey: "test-key"}}};
     assert.deepEqual(readPreviewConfig(contract).data, data);
     assert.deepEqual(readWidgetConfig(contract, runtime).data, data);
 });

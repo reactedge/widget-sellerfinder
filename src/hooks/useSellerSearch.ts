@@ -2,11 +2,11 @@ import {useEffect, useMemo, useState} from "react";
 import {SellerResultsPublisher} from "../Model/SellerResultsPublisher.ts";
 import {MapSearch} from "../Model/MapSearch.ts";
 import {categoriesOf, SellerSearchService} from "../domain/sellerSearch.service.ts";
-import type {ResolvedSellerFinderConfig, Seller} from "../domain/seller.types.ts";
+import type {ResolvedSellerFinderConfig, SellerWithDistance} from "../domain/seller.types.ts";
 
-export function useSellerSearch(config: ResolvedSellerFinderConfig) {
+export function useSellerSearch(config: ResolvedSellerFinderConfig, sellers: readonly SellerWithDistance[]) {
     const mapSearch = useMemo(() => new MapSearch(), []);
-    const [results, setResults] = useState<readonly Seller[]>(config.data.sellers);
+    const [results, setResults] = useState<readonly SellerWithDistance[]>(sellers);
     const [publisher] = useState(() => new SellerResultsPublisher());
     useEffect(() => publisher.listenForRequests(), [publisher]);
 
@@ -16,8 +16,8 @@ export function useSellerSearch(config: ResolvedSellerFinderConfig) {
         : results, [results, selected]);
     const [currentCenter, setCurrentCenter] = useState(config.data.defaultCenter);
     const sellerSearchService = useMemo(
-        () => new SellerSearchService(config.data, mapSearch),
-        [mapSearch, config.data]
+        () => new SellerSearchService({sellers, defaultCenter: config.data.defaultCenter}, mapSearch),
+        [mapSearch, config.data.defaultCenter, sellers]
     );
 
     const handleSearch = async (postcode: string, radius: number, speciality: string) => {
