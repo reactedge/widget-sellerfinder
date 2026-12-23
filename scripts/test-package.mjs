@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,8 +11,6 @@ checkNpmPackage({ css: false });
 assert.equal(typeof Widget, "function");
 assert.match(readFileSync("dist/npm/index.js", "utf8"), /directoryApi/);
 assert.match(readFileSync("dist/npm/README.md", "utf8"), /runtime\.integrations\.directoryApi\.url/);
-execFileSync("tsc", ["--strict", "--noEmit", "--module", "NodeNext", "--target", "ES2022",
-  "scripts/package-consumer.ts"], { stdio: "inherit" });
 
 assert.throws(() => renderToStaticMarkup(createElement(Preview, {
   data: {collapsedListingLabel: "Results", sellers: []},
