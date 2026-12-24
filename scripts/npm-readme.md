@@ -61,7 +61,12 @@ Configure the full public GET endpoint for the store in the browser runtime. For
 }
 ```
 
-Choose `directory=artmosaic`, `directory=tradehome`, or `directory=tutors` for the relevant store. An absolute HTTP(S)
+The host supplies the public endpoint. Set the optional contract field `data.directory`
+to `artmosaic`, `tradehome`, or `tutors` to override the runtime directory.
+The French tutor preset uses `tutors`, so the example above requests `/api/members?directory=tutors`.
+Other query parameters are preserved. Omit the field to use the runtime URL unchanged.
+
+An absolute HTTP(S)
 URL also works when the service allows cross-origin requests. Keep private credentials on the proxy.
 The endpoint returns a JSON array with `id`, `name`, `category`, `lat`, `lng`, and optional
 `categories`, `description`, `website` and `rating`. Searches filter those members locally.

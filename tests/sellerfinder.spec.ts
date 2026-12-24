@@ -36,7 +36,8 @@ test.beforeEach(async ({page}) => {
 
 async function openWidget(page: Page, fixture: {data: object; members: unknown[]}, mapsReady = Promise.resolve()) {
     const {members, ...contract} = fixture;
-    await page.route("**" + directoryUrl, route => route.fulfill({json: members}));
+    const endpoint = "directory" in fixture.data ? `/api/members?directory=${fixture.data.directory}` : directoryUrl;
+    await page.route("**" + endpoint, route => route.fulfill({json: members}));
     await page.route(/\/(default|frenchtutor|tradesman)\.json/, route => route.fulfill({ json: contract }));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({
         json: { integrations: { directoryApi: {url: directoryUrl}, googleMaps: { apiKey: "test-only" } } },
@@ -141,6 +142,14 @@ async function checkPreloadedMaps(page: Page) {
     await expect(widget.locator(".sellerMap__title")).toBeVisible();
     await expect(widget.locator(".sellerFinderLoading")).toHaveCount(0);
 }
+
+test("Load members from the directory selected by the contract when it overrides the runtime directory.", async ({page}) => {
+    const request = page.waitForRequest("**/api/members?directory=tutors");
+    await openWidget(page, tutors);
+    expect((await request).method()).toBe("GET");
+    await expect(pins).toHaveCount(tutors.members.length);
+    await expect(pins.first()).toHaveAccessibleName("Camille Laurent");
+});
 
 test("Display sellers from the directory at their geographical locations on Google Maps.", async ({page}) => {
     await expect(pins).toHaveCount(sellers.members.length);

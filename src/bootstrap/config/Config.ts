@@ -14,7 +14,17 @@ export function readPreviewConfig(contract: unknown): PreviewWidgetConfig {
 }
 
 export function resolveConfig(widget: RawWidgetConfig, runtime: SchemaRuntimeConfig): ResolvedWidgetConfig {
-    return Object.freeze({...widget, integrations: runtime.integrations});
+    const {directory} = widget.data;
+    const {integrations} = runtime;
+    if (!directory) return Object.freeze({...widget, integrations});
+
+    const url = integrations.directoryApi.url;
+    const queryStart = url.indexOf("?");
+    const path = queryStart < 0 ? url : url.slice(0, queryStart);
+    const params = new URLSearchParams(queryStart < 0 ? "" : url.slice(queryStart));
+    params.set("directory", directory);
+    const directoryApi = {url: `${path}?${params}`};
+    return Object.freeze({...widget, integrations: {...integrations, directoryApi}});
 }
 
 export function readWidgetConfig(

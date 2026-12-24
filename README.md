@@ -1,10 +1,11 @@
 # Seller Finder local development
 
-Run the directory API on `127.0.0.1:8100` with an empty `SERVICE_PREFIX`.
-In the untracked `public/reactedge-runtime.json`, keep the public Google Maps
-key and set `integrations.directoryApi.url` to `/api/members?directory=artmosaic`,
-`/api/members?directory=tradehome`, or `/api/members?directory=tutors`.
+Run `npm run dev` with a public Google Maps key and a browser-accessible
+`integrations.directoryApi.url` in the untracked `public/reactedge-runtime.json`.
+Use an absolute HTTP(S) URL that allows requests from the development origin
+or a root-relative endpoint served by your host. Vite does not proxy API calls.
 
-Run `npm run dev`. Vite forwards these same-origin GET requests to the private
-`/members` route. Deployed hosts must provide their own public directory URL
-or same-origin proxy.
+The default and tradesman presets use the runtime URL unchanged.
+The French tutor preset sets `data.directory` to `tutors`, so a runtime URL of
+`/api/members?directory=tradehome` becomes `/api/members?directory=tutors`.
+The host provides the endpoint and any required proxy.

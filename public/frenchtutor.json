@@ -1,5 +1,6 @@
 {
   "data": {
+    "directory": "tutors",
     "mapTheme": "cafe",
     "collapsedListingLabel": "Tutor list",
     "defaultCenter": {
