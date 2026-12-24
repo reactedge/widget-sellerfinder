@@ -61,7 +61,7 @@ Configure the full public GET endpoint for the store in the browser runtime. For
 }
 ```
 
-Choose `directory=artmosaic` or `directory=tradehome` for the relevant store. An absolute HTTP(S)
+Choose `directory=artmosaic`, `directory=tradehome`, or `directory=tutors` for the relevant store. An absolute HTTP(S)
 URL also works when the service allows cross-origin requests. Keep private credentials on the proxy.
 The endpoint returns a JSON array with `id`, `name`, `category`, `lat`, `lng`, and optional
 `categories`, `description`, `website` and `rating`. Searches filter those members locally.

@@ -9,7 +9,7 @@ function proxyFor(url: string) {
 }
 
 test("the local directory proxy forwards only public member reads without browser credentials", async () => {
-    for (const directory of ["artmosaic", "tradehome"]) {
+    for (const directory of ["artmosaic", "tradehome", "tutors"]) {
         const url = `/api/members?directory=${directory}`;
         const proxy = proxyFor(url);
         assert.ok(proxy && typeof proxy === "object" && proxy.bypass);
