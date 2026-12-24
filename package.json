@@ -5,12 +5,12 @@
   "description": "ReactEdge Seller Finder loads sellers from directoryApi and displays them on Google Maps.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --config vite.directory.config.ts",
     "build": "tsc -b && vite build",
     "build:ssr": "vite build -c vite.npm.config.ts",
     "analyze": "ANALYZE=true vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "vite preview --config vite.directory.config.ts",
     "build:package": "node ../../packages/widget-build/shared-resources/widget-preset/packageWidget.mjs",
     "test:package": "npm run build:package && node scripts/test-package.mjs"
   },
