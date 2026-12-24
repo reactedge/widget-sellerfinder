@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import tutors from "../public/frenchtutor.json" with {type: "json"};
 import traders from "../public/tradesman.json" with {type: "json"};
 import {readPreviewConfig, readWidgetConfig} from "../src/bootstrap/config/Config.ts";
 
@@ -15,6 +16,30 @@ test("preview and browser preserve the normalised contract and only the browser 
     assert.deepEqual(preview, {...contract, data: {...data, collapsedListingLabel: "Local traders"}});
     assert.equal("integrations" in preview, false);
     assert.deepEqual(browser, {...preview, integrations: {directoryApi, googleMaps: {apiKey: "test-key"}}});
+});
+
+test("the tutor preset selects tutors without changing the configured host, path or other parameters", () => {
+    assert.equal(readPreviewConfig(tutors).data.directory, "tutors");
+    for (const base of ["/api/members", "https://example.test:8100/members"]) {
+        for (const query of ["", "?directory=tradehome", "?directory=artmosaic&directory=tradehome"]) {
+            const url = base + query + (query ? "&" : "?") + "lang=fr";
+            const integrations = {...runtime.integrations, directoryApi: {url}};
+            const resolved = readWidgetConfig(tutors, {integrations});
+            const params = new URL(resolved.integrations.directoryApi.url, "https://example.test").searchParams;
+            assert.equal(resolved.integrations.directoryApi.url.split("?")[0], base);
+            assert.deepEqual(params.getAll("directory"), ["tutors"]);
+            assert.equal(params.get("lang"), "fr");
+            assert.equal(readWidgetConfig(traders, {integrations}).integrations.directoryApi.url, url);
+        }
+    }
+});
+
+test("both readers reject invalid directory selections", () => {
+    for (const directory of ["", "unknown", "tutors&extra=1", 42, null]) {
+        const contract = {...tutors, data: {...tutors.data, directory}};
+        assert.throws(() => readPreviewConfig(contract), /directory/);
+        assert.throws(() => readWidgetConfig(contract, runtime), /directory/);
+    }
 });
 
 test("both readers reject invalid data and require both Maps and directory declarations", () => {

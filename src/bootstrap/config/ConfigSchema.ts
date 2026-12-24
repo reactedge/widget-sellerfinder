@@ -3,6 +3,7 @@ import {mapThemeTypes} from "../../domain/seller.types.ts";
 
 export const WidgetConfigSchema = z.object({
     data: z.object({
+        directory: z.enum(["artmosaic", "tradehome", "tutors"]).optional(),
         mapTheme: z.enum(mapThemeTypes).optional(),
         showListing: z.boolean().optional(),
         collapsedListingLabel: z.string().trim().min(1).optional(),
