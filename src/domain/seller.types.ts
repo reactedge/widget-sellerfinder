@@ -29,6 +29,11 @@ export type LatLng = {
     readonly lng: number;
 };
 
+export interface SellerSearchViewport {
+    readonly center: LatLng;
+    readonly radiusKm: number | null;
+}
+
 export type TranslationsConfig = Record<string, string> | undefined;
 
 
