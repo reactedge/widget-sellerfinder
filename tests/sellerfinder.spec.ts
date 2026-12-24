@@ -51,10 +51,27 @@ async function openWidget(page: Page, fixture: {data: object; members: unknown[]
                         this.element = element;
                         element.dataset.map = "ready";
                         this.setOptions(options);
+                        element.addEventListener("test-map-navigate", ({detail}) => {
+                            this.setCenter(detail.center);
+                            this.setZoom(detail.zoom);
+                        });
                     }
                     setCenter(center) { this.element.dataset.center = JSON.stringify(center); }
-                    setZoom(zoom) { this.element.dataset.zoom = String(zoom); }
+                    setZoom(zoom) {
+                        this.element.dataset.zoom = String(zoom);
+                        delete this.element.dataset.fitRadius;
+                    }
+                    fitBounds(bounds, padding) {
+                        this.setCenter(bounds.center);
+                        this.element.dataset.fitRadius = String(bounds.radius);
+                        this.element.dataset.fitPadding = String(padding);
+                        this.element.dataset.fitCount = String(Number(this.element.dataset.fitCount ?? 0) + 1);
+                    }
                     setOptions(options) { this.element.dataset.styles = JSON.stringify(options?.styles ?? []); }
+                },
+                Circle: class {
+                    constructor(options) { this.options = options; }
+                    getBounds() { return this.options; }
                 },
                 Marker: class {
                     constructor(options) {
@@ -268,6 +285,75 @@ const london = sellers.members[0]!;
 const nearby = {...london, id: "near", name: "North studio", lat: london.lat + 0.1};
 const distant = {...london, id: "far", name: "Country studio", lat: london.lat + 0.3};
 const studios = {...sellers, members: [distant, nearby, london]};
+
+test("Fit the map to the selected search radius after a successful postcode search, preserving manual map navigation until the next search.", async ({page}) => {
+    await openWidget(page, studios);
+    const canvas = map.locator("[data-map]");
+    await expect(canvas).toHaveAttribute("data-zoom", String(studios.data.zoom));
+
+    await searchNearby(page);
+    await expect(canvas).toHaveAttribute("data-fit-count", "1");
+    await expect(canvas).toHaveAttribute("data-center", JSON.stringify({lat: 51.5074, lng: -0.1278}));
+    await expect.poll(async () => Number(await canvas.getAttribute("data-fit-radius"))).toBeCloseTo(16093.44, 0);
+    await expect(canvas).toHaveAttribute("data-fit-padding", "32");
+    await expect(pins).toHaveCount(2);
+
+    await radius.selectOption("30");
+    await expect(canvas).toHaveAttribute("data-fit-count", "1");
+    await submit.click();
+    await expect(canvas).toHaveAttribute("data-fit-count", "2");
+    await expect.poll(async () => Number(await canvas.getAttribute("data-fit-radius"))).toBeCloseTo(48280.32, 0);
+    await expect(pins).toHaveCount(3);
+
+    await mockLocation(page, 55, 0);
+    await postcode.fill("NE1 1AA");
+    await submit.click();
+    await expect(pins).toHaveCount(0);
+    await expect(canvas).toHaveAttribute("data-fit-count", "3");
+    await expect(canvas).toHaveAttribute("data-center", JSON.stringify({lat: 55, lng: 0}));
+
+    await radius.selectOption("10");
+    await submit.click();
+    await expect(canvas).toHaveAttribute("data-fit-count", "4");
+    await expect.poll(async () => Number(await canvas.getAttribute("data-fit-radius"))).toBeCloseTo(16093.44, 0);
+
+    const france = {
+        ...traders,
+        data: {...traders.data, country: "fr", defaultCenter: {lat: 46.6, lng: 2.4}, zoom: 6},
+        members: traders.members.map((seller, index) => ({...seller, lat: 48.86 + index * 0.01, lng: 2.35}))
+    };
+    await openWidget(page, france);
+    await expect(canvas).toHaveAttribute("data-zoom", "6");
+    await mockLocation(page, 48.86, 2.35);
+    await postcode.fill("75001");
+    await radius.selectOption("50");
+    await submit.click();
+    await expect(canvas).toHaveAttribute("data-fit-radius", "50000");
+    await expect(canvas).toHaveAttribute("data-fit-count", "1");
+
+    const manualCenter = {lat: 48.87, lng: 2.36};
+    await canvas.evaluate((element, center) => element.dispatchEvent(new CustomEvent("test-map-navigate", {
+        detail: {center, zoom: 11}
+    })), manualCenter);
+    await widget.locator("summary").click();
+    await widget.getByRole("button", {name: "Boilers", exact: true}).click();
+    await expect(pins).toHaveCount(1);
+    await expect(canvas).toHaveAttribute("data-fit-count", "1");
+    await expect(canvas).toHaveAttribute("data-center", JSON.stringify(manualCenter));
+    await expect(canvas).toHaveAttribute("data-zoom", "11");
+
+    await widget.locator("summary").click();
+    await submit.click();
+    await expect(canvas).toHaveAttribute("data-fit-count", "2");
+    await expect(canvas).toHaveAttribute("data-fit-radius", "50000");
+    await expect(canvas).toHaveAttribute("data-center", JSON.stringify({lat: 48.86, lng: 2.35}));
+
+    await postcode.fill("");
+    await submit.click();
+    await expect(canvas).toHaveAttribute("data-center", JSON.stringify(france.data.defaultCenter));
+    await expect(canvas).toHaveAttribute("data-zoom", String(france.data.zoom));
+    await expect(canvas).not.toHaveAttribute("data-fit-radius", /.+/);
+});
 
 test("Display sellers within the selected radius and order the results by proximity to the searched postcode.", async ({page}) => {
     await openWidget(page, studios);

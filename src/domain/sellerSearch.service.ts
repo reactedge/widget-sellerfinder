@@ -1,19 +1,18 @@
 import {
     BASE_RADIUS_KM, BASE_RADIUS_MI,
     type DistanceOption,
-    type LatLng,
+    type SellerSearchViewport,
     type Seller,
     type SellerDataset,
     type SellerWithDistance
-} from "./seller.types";
+} from "./seller.types.ts";
 import type { MapSearch } from "../Model/MapSearch";
 
 const KM_TO_MI = 0.621371;
 const MI_TO_KM = 1 / KM_TO_MI; // avoids rounding mismatch
 
-export interface SellerSearchResult {
+export interface SellerSearchResult extends SellerSearchViewport {
     readonly sellers: readonly SellerWithDistance[];
-    readonly center: LatLng;
 }
 
 export function categoriesOf(seller: Seller) {
@@ -48,7 +47,8 @@ export class SellerSearchService {
         if (!postcode.trim()) {
             return {
                 sellers: candidates.map(seller => ({...seller, distance: null})),
-                center: this.dataset.defaultCenter
+                center: this.dataset.defaultCenter,
+                radiusKm: null
             };
         }
 
@@ -77,7 +77,8 @@ export class SellerSearchService {
 
         return {
             sellers,
-            center: userLocation
+            center: userLocation,
+            radiusKm: maxDistanceKm
         };
     }
 }

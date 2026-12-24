@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState} from "react";
 import {SellerResultsPublisher} from "../Model/SellerResultsPublisher.ts";
 import {MapSearch} from "../Model/MapSearch.ts";
 import {categoriesOf, SellerSearchService} from "../domain/sellerSearch.service.ts";
-import type {ResolvedSellerFinderConfig, SellerWithDistance} from "../domain/seller.types.ts";
+import type {ResolvedSellerFinderConfig, SellerSearchViewport, SellerWithDistance} from "../domain/seller.types.ts";
 
 export function useSellerSearch(config: ResolvedSellerFinderConfig, sellers: readonly SellerWithDistance[]) {
     const mapSearch = useMemo(() => new MapSearch(), []);
@@ -14,7 +14,10 @@ export function useSellerSearch(config: ResolvedSellerFinderConfig, sellers: rea
     const listedSellers = useMemo(() => selected
         ? results.filter(seller => categoriesOf(seller).includes(selected))
         : results, [results, selected]);
-    const [currentCenter, setCurrentCenter] = useState(config.data.defaultCenter);
+    const [viewport, setViewport] = useState<SellerSearchViewport>({
+        center: config.data.defaultCenter,
+        radiusKm: null
+    });
     const sellerSearchService = useMemo(
         () => new SellerSearchService({sellers, defaultCenter: config.data.defaultCenter}, mapSearch),
         [mapSearch, config.data.defaultCenter, sellers]
@@ -27,10 +30,10 @@ export function useSellerSearch(config: ResolvedSellerFinderConfig, sellers: rea
 
         setSelected("");
         setResults(result.sellers);
-        setCurrentCenter(result.center);
+        setViewport({center: result.center, radiusKm: result.radiusKm});
         publisher.publish(result.sellers);
         return true;
     }
 
-    return {listedSellers, selected, setSelected, currentCenter, handleSearch};
+    return {listedSellers, selected, setSelected, viewport, handleSearch};
 }

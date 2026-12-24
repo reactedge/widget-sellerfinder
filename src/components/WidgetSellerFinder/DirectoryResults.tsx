@@ -11,14 +11,14 @@ type Props = {
 }
 
 export function DirectoryResults({config, sellers}: Props) {
-    const {listedSellers, selected, setSelected, currentCenter, handleSearch} = useSellerSearch(config, sellers);
+    const {listedSellers, selected, setSelected, viewport, handleSearch} = useSellerSearch(config, sellers);
     const {showListing, collapsedListingLabel} = config.data;
     const cards = <SellerResultsCards sellers={listedSellers} config={config} />;
 
     return (
         <>
             <SellerSearchForm onSearch={handleSearch} country={config.data.country} sellers={sellers} />
-            <SellerMap sellers={listedSellers} currentCenter={currentCenter} config={config} />
+            <SellerMap sellers={listedSellers} viewport={viewport} config={config} />
             {showListing !== false && (collapsedListingLabel ? (
                 <details className="sellerListing">
                     <summary>{collapsedListingLabel} ({listedSellers.length})</summary>

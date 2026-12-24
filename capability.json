@@ -11,6 +11,7 @@
     "Apply the map theme defined in the contract or use the default theme when unspecified.",
     "Allow visitors to search for sellers by postcode within the country defined in the contract.",
     "Allow visitors to select a search radius using the distance units associated with the configured country.",
+    "Fit the map to the selected search radius after a successful postcode search, preserving manual map navigation until the next search.",
     "Display sellers within the selected radius and order the results by proximity to the searched postcode.",
     "Allow visitors to search by speciality without entering a postcode.",
     "Allow visitors to combine a speciality search with a postcode and search radius.",
