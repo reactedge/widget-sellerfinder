@@ -1,0 +1,6 @@
+{
+  "integrations": {
+    "googleMaps": {"apiKey": "YOUR_PUBLIC_GOOGLE_MAPS_KEY"},
+    "directoryApi": {"url": "http://127.0.0.1:8100/members?directory=tutors"}
+  }
+}
